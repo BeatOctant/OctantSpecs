@@ -77,9 +77,11 @@ Runtime は設定ファイルを読まず（契約1（OctantCompass・OctantHarv
 - 差分を当てる側（`apply_update` とその中の差分の適用）は、生成側の全量と同じ関数で新しい全量を別のフォルダに書きます。そのため「前の全量 + 差分」と「新しい全量」は同じ中身になります（法 2.4）。失敗しても手元の DB は変えません。`octantvector apply` と `octantvector db <フォルダ> <キー>` で、OctantCompass と同じ手順を試せます。ビューの値は校正で正規化済みなので、検索は内積だけです。
 - `build_index` は、渡された承認済みの版のフォルダだけから、版ごとの tar を上限以下に分けたファイルと索引 `index.json` を書きます。アップロードはしません。OctantVector 自身は通信しません。
 - ずれ（契約1 の `drift`）は、ビューごとに、今の配布用プールの平均が校正の平均からどれだけ動いたかを、校正の平均のまわりの広がりを 1 として測ります。関係のビューは測りません。前の版のベクトルのビューを計算するエンコーダが入っていなければ（プラグインの入れ忘れ）エラーで止めます。いつ測り、どこから校正し直すか、承認、毎日の実行は OctantHarvest が決めます。
-- まだ入っていないもの: `charts.parquet` の Pass と Tech（スイングシミュレーションの値が台帳にまだないので空、`chartMetrics` も空。[open.md の V4](../open.md#octantvector)）、索引の URL（置き場所は契約5 で未決。`build_index` に頭が渡されれば付けます）。
+- まだ入っていないもの: 索引の URL（置き場所は契約5 で未決。`build_index` に頭が渡されれば付けます）。
 - モデルのファイルは取りに行かず、OctantHarvest の `octantharvest models` が置いたものだけを読みます（契約1 の `models(views)`。2026-10-14）。通信する部品を OctantHarvest に寄せ、取るものを 1 か所で記録するためです。音や画像のモデルを使うビュー（CLAP、MERT、WavLM とその歌声版、Whisper、SigLIP）は [OctantVectorPlugins](https://github.com/BeatOctant/OctantVectorPlugins) のプラグインに分け、使うものだけ入れます（[encoders.md](encoders.md)）。
 
+
+書き出す次元と型（`release --export`、OctantHarvest の設定の `export`）は、store のベクトルとは別に決め、計算し直さずに変えられる。次元を減らすときは、配布のプールの上で主成分を求めて写し（`<store>/calibration/basis/` に残す）、int8 では次元ごとの尺度を求めます。どちらも校正の一部として固定されるので、同じ指定のあいだは差分で配れ、指定を変えた版は全量になります。ジャンルのビューは次元が語に対応するので、次元は減らせない（型は変えられる）（2026-11-01、OctantVector の README から移した。実装に合わせて記録）。
 ## 推薦
 
 - `recommend` と `describe`（`src/octantvector/runtime/recommend.py`）は、履歴をそのまま受け取り、毎回その場で計算します。手順の要約はそのファイルの冒頭にあり、難しさの考え方は[推薦の難易度合わせ](../plans/difficulty-fit.md)にあります。

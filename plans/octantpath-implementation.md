@@ -102,9 +102,20 @@ OctantPath が入れたマップは全部「お試し中」から始まり、は
 
 設定は `Beat Saber/UserData/OctantPath/` の JSON ファイル（`settings.json`）に置きます（2026-10-01 決定）。推薦の数値（契約1 の `params`）もこのファイルが正本で、推薦の要求に付けて OctantCompass に送ります（契約3。2026-10-06 決定）。既定値の正本は OctantPath に埋め込んだ [`src/OctantPath.Core/Settings/defaults.json`](https://github.com/BeatOctant/OctantPath/blob/main/src/OctantPath.Core/Settings/defaults.json) で（OctantPath #29、2026-10-14）、`settings.json` には変えた項目だけが残ります。項目の意味は [OctantPath の README の「設定」](https://github.com/BeatOctant/OctantPath/blob/main/README.md#設定)にあります。
 
+#### 設定の項目の扱い（2026-11-01、実装に合わせて記録）
+
+- OctantPath が settings.json に書くのは、MOD の設定画面、曲選択の上の板の「自動で次へ」と難しさの上限、Desktop の設定の画面・言語で変えた項目だけで、変えた 1 項目だけを書き、既定値に戻した項目は消す。知らない項目は残す。足りない項目は書き足さない
+- お試しの片付けに関わる `deleteDryRun`・`keepMinPlays`・`trialExpiryLaunchDays`・`trialMaxMegabytes` は、既定が後で変わっても選んだ値が覆らないように、既定値と同じでも残す（[decisions.md](../decisions.md#octantpath) の 2026-10-23）
+- 既定値と同じ値で固定したいときは settings.json に手で書く。読むときもほかの項目を保存するときも書き換えず、画面からその項目を既定値と同じ値で保存したときだけ消える
+- お試しの枠（`trialFrames`）は手札の id（`preset`）を名指しし、choice の入力の値を `choices` に書く。既定の枠は `song` → `song`、`chart` → `chart`、`difficulty` → `for_you`。起点は送らない。一覧にない手札と、入力を満たせない手札（起点が必須、choice の値が空か選択肢にない）の枠は飛ばす。枠の名前は言語ファイルの `trialFrame.<id>`（`name` で変えられる）。前の版の重みで書いた枠（`weights`・`genre`・`params`）は読まない
+- お試しの合計の上限を超えた分は古く取ったものから消し、他のプレイリストに入っているものは消さない。settings.json があるのに読めないとき、回数や期限が 1 より小さいとき、合計の上限が正の有限の数でないときは片付けを止めて何も消さない（「0 = 無制限」とは読まない）
+- MOD の設定画面の言語は、OK でゲームがメニューを作り直すときに当て直す（画面の文は組み立てるときに決まるため）
+- MOD の設定画面で変えられる範囲: お試しの期限は 1〜60（起動日）、合計の上限は GB で 1〜100、板の背景の不透明度は 0.2〜1
+- 内部の値（待ち時間、同時に取る数、BeatSaver API の間隔と 429 の上限、zip の上限、`/api/cdn` の上限、ArcViewer の取得の待ち時間）は画面に出さず、settings.json に書けば変えられる。BeatSaver API の間隔は 1 秒より短くならない。未接続のときに確かめ直す間隔は Desktop の画面も同じで、つながっている間はその 3 倍ごと
+
 ## 画面
 
-見せ方は未決です（[open.md の U4](../open.md#octantpath)）。画面は BSML で作り、遊ぶときは普段の曲選択画面から専用パック（または専用プレイリスト）を開きます。今の形は次のとおりです（憲法の原則 10 の後から記録する層。OctantPath の `docs/mix-flow.md` の 4 節に作りの記録）。
+画面は BSML で作り、遊ぶときは普段の曲選択画面から専用パック（または専用プレイリスト）を開きます。今の形は次のとおりです（憲法の原則 10 の後から記録する層）。
 
 ### ミックスの今の形（2026-10-10、実装に合わせて記録）
 
@@ -121,6 +132,23 @@ OctantPath が入れたマップは全部「お試し中」から始まり、は
 - 曲を始めるのはゲームの PLAY のまま（推薦の画面から直接始めない。ゲーム内部に依存しやすいため）
 - 推薦の理由のビューは、中の名前（`id@version`）ではなく役割の名前（「曲の音」「譜面」「タグ」「アーティスト」「歌声」）で出し、中の名前は指を置いたときに見せる。ビューの役割は `/v1/health` の `db.roles` から引く（契約の形は変えない）。同じ役割のビューが 2 つ以上あれば id の最初の語を添えて分け（「曲の音 · CLAP」「曲の音 · MERT」）、役割の分からないビューは id から版を外して出す（2026-10-13。今は Desktop だけが理由のビューを出す。OctantPath #25）
 
+### OctantPath Desktop の今の形（2026-11-01、実装に合わせて記録）
+
+OctantPath Desktop は、ゲームを起動せずに手札・下見・所有マップを使う、OctantPath のもう 1 つの入口です。OctantCompass とは MOD と同じ OctantPath.Core の契約3・契約6 の実装で話し、OctantCompass を起動しません。使い方は OctantPath の README にあります。決めた日付と理由は [decisions.md の OctantPath](../decisions.md#octantpath) にあります。
+
+- 画面は小窓を使わず、FHD の 1 画面に流れの順で並べる。左に所有マップ（曲を押すとそのまま起点になる）、中に起点の曲の詳細・難易度とその下に種類（入力は押したカードのすぐ下に開く）、右半分の上に下見、下にプレビュー
+- ページは全体では動かず、欄の中だけが動く（1 つの欄に動く枠は 1 つ）。窓の中が最小の大きさより小さい画面では、窓を作業領域に収め、ページごと少し動く
+- 手元のサーバー（127.0.0.1:5791）のページを Desktop 自身の窓に出す。サーバーは Host が `127.0.0.1` か `localhost` と待ち受けのポートの要求にだけ答え、POST はこのページから（Origin）の JSON の本文だけを受け付ける（ほかのサイトから使われないため）
+- カバーと試聴は、OctantPath の User-Agent を付けるため、このサーバーが BeatSaver の CDN から取って渡す（`/api/cdn`）。受信量・同時に取る数・待ち時間に上限がある
+- ArcViewer は決めた版（ArcViewer のリポジトリの deploy ブランチの 1 つのコミット。deploy が公開サイトの元のビルドだというのは推測）を取り、`/arcviewer/` から同じオリジンとして出す。下見で一度「譜面を見る」を押すと、新しく並べるまでは下見で選んだ曲の譜面をすぐ再生する（試聴は流さない）。ほかの曲を流すと ArcViewer を一時停止し、ArcViewer で再生を始めるとこちらの試聴を止める。取り終えるまでと取れなかったときは、譜面のところにそのことを出す
+- 設定とトークンは OctantCompass とは別の環境としてペアリングしたもの。`--userdata` にゲームの `UserData/OctantPath` を渡すと、ゲームの設定とトークンを読んで同じ環境として話し、そのフォルダには書かない（言語を変えてもその起動の間だけ）
+- 「設定」のタブで変えた項目だけを Desktop 自身の `settings.json` に保存し、既定値に戻すと項目を消す。待ち時間などの内部の値は画面に出さない。ゲームの MOD の設定は変わらない
+- ゲームに入っている曲は、ゲームの `Beat Saber_Data/CustomLevels`・`CustomWIPLevels` と `UserData/OctantPath/Levels` を読んで hash を出す（読むだけ）。出した hash と曲の情報は `library-cache.json` に覚えておき、次の起動では変わったフォルダだけ読み直す
+- 「プレイリストを作る」で足りないマップを取得してプレイリストを書く。「保存…」は、作ったプレイリストのファイルを選んだフォルダに同じ名前で写す（同じ名前があれば上書きする。名前は作った時刻を含むので、前に保存した同じプレイリスト）
+- 前に開いた Desktop がまだ動いていれば、新しくは起動せずにその窓を前に出す
+- 手札の名前は OctantCompass が送る `{言語: 文字列}` から今の言語の文を選び、言語を変えると手札を取り直す
+- 左上の名前の横に版とコミットを出す。「ログ」で最後の推薦の要求と応答を見られる
+
 ## 未決事項とリスク
 
 ### まだ決まっていないこと
@@ -129,7 +157,7 @@ OctantPath の実装が守る意味のうち決まっていないものは、[Oc
 
 ### 実装前に確かめること
 
-[open.md の OctantPath](../open.md#octantpath)（G5、U1）と、[decisions.md の OctantPath](../decisions.md#octantpath)（U2。2026-10-08 の行）へ移しました。
+[decisions.md の OctantPath](../decisions.md#octantpath)（U2。2026-10-08 の行。G5 と U1 は 2026-11-01 の行）へ移しました。
 
 ### リスク
 

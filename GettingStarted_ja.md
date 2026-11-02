@@ -4,7 +4,7 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 
 [English](GettingStarted_en.md)
 
-> - **Dev 版（不安定版）です。** 壊れることがあります。Windows では未確認です。[既知の問題](#既知の問題)も見てください。
+> - **Dev 版（不安定版）です。** 壊れることがあります。Windows で確かめた版は限られます。[既知の問題](#既知の問題)も見てください。
 > - **非公式です。** Beat Games・Meta とは関係のない、ファンが作った MOD とツールです。
 > - **コードは主に AI（Anthropic の Claude）で書いています。** 何を作るかは人が決め、変更はすべて人が確かめてから取り込みます。BeatOctant はマップを作りません。BeatSaver にあるマップを推薦するだけです。
 > - 困ったときや感想は、Discord の [BeatOctant サーバー](https://discord.gg/gx6k3nKZBe)へ（日本語でも英語でも）。
@@ -15,9 +15,9 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 
 | 項目 | 要求 |
 | --- | --- |
-| OS | Windows 10・11（WebView2 を使う。動作は確かめていません）または Linux |
+| OS | Windows 10・11（WebView2 を使う。動作の報告は [既知の問題](#既知の問題) に）または Linux |
 | Beat Saber | OctantPath のリリースの本文の「Works with」に書いた版（動作を確かめた版） |
-| メモリ | ゲームのほかに 2 GB 以上の空き（OctantCompass が DB を読み込む） |
+| メモリ | ゲームのほかに 1 GB 以上の空き（OctantCompass が DB を読み込むと 1 GB ほど。DB を取り込む・更新する間は、確かめる処理の分が一時的に 1 GB ほど増える） |
 | ディスク | DB のファイルの 2 倍ほどの空き（取り込みで展開する） |
 | Linux: Beat Saber | Steam の Proton で動かす |
 | Linux: OctantCompass | WebKitGTK 4.1 と GTK 3（Debian・Ubuntu は `libwebkit2gtk-4.1-0`、Fedora は `webkit2gtk4.1`、Arch は `webkit2gtk-4.1`）。Ubuntu 24.04 で確認 |
@@ -26,7 +26,7 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 
 ### MOD
 
-どれもゲームの版に合うものを入れます（MOD の管理ツールが選ぶもの）。必須の MOD の下限の版は、OctantPath の MOD の `manifest.json` の `dependsOn` にあります。
+どれもゲームの版に合うものを入れます（MOD の管理ツールが選ぶもの）。BeatSaverVoting を使うなら、BSManager で選んでください（既定では選ばれていません）。必須の MOD の下限の版は、OctantPath の MOD の `manifest.json` の `dependsOn` にあります。
 
 | MOD | |
 | --- | --- |
@@ -43,14 +43,15 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 | --- | --- |
 | [OctantPath](https://github.com/BeatOctant/OctantPath/releases)（`OctantPath.dll`） | Beat Saber の MOD。ゲームの中で推薦を出し、曲を取ってきて入れ替える |
 | [OctantCompass](https://github.com/BeatOctant/OctantCompass/releases) | ゲームの外で動く推薦のサーバー。DB を読み、OctantPath に推薦を返す |
-| [DB](https://github.com/BeatOctant/OctantCompass/releases)（`<版>.full.tar`） | 推薦に使うデータ。音と譜面から計算した数値で、音や譜面そのものは入っていない |
+| [DB](https://github.com/BeatOctant/OctantDB/releases) | 推薦に使うデータ。音と譜面から計算した数値で、音や譜面そのものは入っていない。OctantCompass の窓から取るので、手で取らなくてよい |
 | [OctantPath Desktop](https://github.com/BeatOctant/OctantPath/releases) | ゲームを起動せずに、PC の画面で推薦を見て曲を選ぶ道具。なくても使える |
 
 ## 入れ方
 
-1. `OctantPath.dll` を、ゲームのフォルダの `Plugins` に置きます。
+1. `OctantPath.dll` を、ゲームのフォルダの `Plugins` に置きます。BSManager では、MOD の画面の「Import mods」で `OctantPath.dll` を選んでも置けます。依存の MOD は手動で入れてください。
 2. OctantCompass を起動します。Linux では Linux 向けのものを Proton を通さずに動かします（`chmod +x` が要ります。端末からは `./octantcompass-… gui`）。
-3. OctantCompass の「詳細設定」→「ファイルから取り込む」で、DB のファイル（`.tar`）を選ぶかパスを入れ、「取り込む」を押します。取り込んだあとは、元のファイルを消してかまいません。
+3. OctantCompass の「詳細設定」→「索引から取り込む」で「確かめる」を押し、取るものと大きさが出たら「取り込む」を押します。索引の URL は最初から入っています。新しい DB が出たときも、同じ操作で取り直します（自動では更新しません）。
+   - ネットにつながない PC では、[OctantDB の Release](https://github.com/BeatOctant/OctantDB/releases) の DB のファイル（`<版>.full.tar`）を別に取り、「ファイルから取り込む」で選ぶかパスを入れて「取り込む」を押します。取り込んだあとは、元のファイルを消してかまいません。
 4. 窓の右上の印が塗った丸と「準備完了」になれば使えます。使っていない間（既定は 30 分）は DB を手放して輪と「休止中」になりますが、要求が来るとまた読み込むので、そのまま使えます。ひし形は止まっています。
 5. ペアリングします（最初の 1 回。同じ PC でも要ります）。
    1. OctantCompass の「状態」で「ペアリングの合言葉」を押します（6 桁。5 分で無効）。
@@ -60,6 +61,10 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 OctantCompass は、ゲームより先に起動しておきます。「詳細設定」の「ログイン時に起動する」で自動にできます（Windows では未確認）。
 
 OctantPath Desktop も、「設定」のタブで同じように合言葉を入れてつなぎます。Desktop は、ゲームとは別の環境としてつながります。
+
+### 更新するとき
+
+新しい版が出ると、OctantCompass の窓の上にリンクが出ます。OctantCompass を置き換えるときは、前の版の窓で「停止」を押してから実行ファイルを置き換えます。止めずに置き換えると前の版が動き続け、窓の左上の版が前のままになります。DB の形式が変わったときは、「索引から取り込む」で取り直します。OctantPath は `Plugins/OctantPath.dll` を置き換えます。
 
 ## 使い方
 
@@ -86,10 +91,16 @@ OctantPath が取った曲は、お試しとして `UserData/OctantPath/Levels` 
 
 - **BeatSaver**: 曲の情報、カバー、試聴、マップの zip。OctantPath と OctantPath Desktop が、あなたが選んだ曲や、推薦に出た曲の分だけ取ります。間隔を空けて取り、BeatSaver に負担をかけないようにしています。
 - **GitHub**: OctantPath Desktop が初回に、譜面のプレビューに使う ArcViewer（GPLv3、約 80 MB）を、決めた版だけ取ります。
+- **GitHub**: OctantCompass が、「索引から取り込む」を押したときに、DB を OctantDB の Release から取ります。
+- **GitHub**: OctantCompass が、窓を開いたときと `serve` の起動のときに 1 回、そのあと動いている間は 1 日に 1 回、新しい版が出たかを GitHub の API で確かめます。届くのは IP と、OctantCompass の版を含む User-Agent だけで、取りも入れもしません。「詳細設定」の「新しい版の確認」を空にすれば確かめません。
 
 ### OctantPath と OctantCompass の間の通信
 
-プレイの記録は、推薦を手元で計算するために、ペアリングした OctantCompass に渡します。同じ PC なら `127.0.0.1` の中で済みます。ペアリングで別の PC の OctantCompass をつなぐ先にすると、記録はその PC へ LAN で渡ります。OctantCompass はペアリングした OctantPath の要求にだけ答え、自分から外へつなぐのは「索引から取り込む」で DB を取るときだけです（Dev 版では使いません）。
+プレイの記録は、推薦を手元で計算するために、ペアリングした OctantCompass に渡します。OctantCompass は、既定では `127.0.0.1` のポート 23287 で待ち受け、同じ PC の中からしかつなげません。同じ PC なら通信は `127.0.0.1` の中で済みます。ペアリングで別の PC の OctantCompass をつなぐ先にすると、記録はその PC へ LAN で渡ります。この通信は暗号化しない HTTP です。
+
+OctantCompass は、推薦と記録の受け渡しをペアリングした OctantPath とだけ行います（状態の確認とペアリングの受け付けには、届く端末なら答えます）。窓の操作は同じ PC からだけ受け付けます。OctantCompass が自分から外へつなぐのは、上の GitHub の 2 つ（DB の取得と新しい版の確認）だけです。
+
+OctantPath Desktop の画面は、Desktop が `127.0.0.1` で出すページで、ほかの端末からは開けません。
 
 ### DB の利用条件
 
@@ -97,7 +108,7 @@ CC BY-NC-SA 4.0 です。非営利で、同じ条件でなら共有できます�
 
 ## 既知の問題
 
-- **Windows で試せていません。** Windows 向けの OctantCompass と OctantPath Desktop はビルドしただけで、Linux（Proton）でしか動かしていません。Windows での結果を教えてください。
+- **Windows で確かめた版は限られます。** 利用者の方が Windows で試して、OctantCompass v0.2.3（OctantPath 0.1.3、DB 2026.10.30.3）が MOD と一緒に問題なく動いたと知らせてくれました。ありがとうございます。OctantCompass の v0.3.0 から、OctantPath Desktop、「ログイン時に起動する」は、Windows ではまだ確かめていません。Windows での結果を教えてください。
 - **推薦の質を確かめきれていません。** メンテナーが手首と右肘を痛めていて、長く遊んでの確認ができていません。合う・合わない、多すぎる・少なすぎるなどの感想を教えてください。
 - **推薦の種類（手札）が多めです。** 使われ方が分かってから絞ります。
 - **ゲーム中の曲の追加・削除がゲームとぶつからないか、確かめきれていません。** ゲームの中の画面にも、作れる形に限りがあります。

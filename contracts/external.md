@@ -90,6 +90,19 @@
   - そのときはプレビューを出さず、公開サイト（allpoland.github.io）には切り替えない（2026-10-16。切り替えると ArcViewer がブラウザから BeatSaver の API と CDN を引き、上の User-Agent と間隔の外になるため）
   - マップは Desktop が手元の zip を渡す
 
+### GitHub の Release（新しい版の確認）
+
+- 相手: GitHub の API の最新の Release（`GET /repos/{owner}/{repo}/releases/latest`。既定は `https://api.github.com/repos/BeatOctant/OctantCompass/releases/latest`。設定 `release_url`）
+- 使う場所: OctantCompass（2026-11-01 決定）
+- 変換先: 変換なし
+- 扱い:
+  - 答えの `tag_name` を今の版と比べ、新しければ、窓に `html_url`（Release のページ）へのリンクを出し、`serve` はログ（端末で動くときは端末にも）に 1 行出す。取りも入れもしない（自動の更新ではない。[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）
+  - 見るのは、窓を開いたときと `serve` の起動のときに 1 回、そのあと開いている・動いている間は 1 日に 1 回
+  - ログインせずに引く（上限は IP ごとに 1 時間 60 回で、これに比べて十分少ない）。GitHub に届くのは IP と User-Agent（OctantCompass の版を含む。[契約5 の取得の決まり](distribution.md)と同じもの）だけ
+  - https だけ。失敗したら何も出さず、起動を止めない
+  - 設定 `release_url` を null にすれば見に行かない。既定は入
+  - ゲームの版に合うかは判断しない（Release のページで確かめてもらう）
+
 ## マップを取る先
 
 MOD がマップを取る先は設定で変えられるようにします。将来、推薦に出そうなマップを前もってローカルに置く仕組みを足すときのためで、試験のあいだ BeatSaver に負担をかけないためでもあります（[推薦の定義](../plans/recommendation-definition.md)の「速さが要る通信」、2026-10-08 決定）。取る先は BeatSaver か、ローカルのフォルダです。フォルダは `<hash の先頭 2 文字>/<hash>.zip` の形で、中身は BeatSaver が配る zip のままです（契約4（OctantHarvest の収集結果 → OctantVector）のアーカイブの `maps/` と同じ形なので、そのまま指せます。hash の大文字と小文字は区別しません）。MOD はフォルダを読むだけです。

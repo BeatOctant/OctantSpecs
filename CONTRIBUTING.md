@@ -10,7 +10,7 @@ OctantSpecs の文書を書き足したり直したりするときの決まり�
 | やめた・置き換えた | 該当する文書から消すか書き換え、[decisions.md の「やめたこと・置き換えたこと」](decisions.md#やめたこと置き換えたこと)に 1 行足す（やめた日・やめたこと・理由・代わり）。元の決定の行は消さない |
 | 決まっていないことが出た | [open.md](open.md) にだけ書く（番号、問い、いま、いつまでに）。ほかの文書は open.md へリンクする |
 | 未決が決まった | open.md から行を消し、上の「決まった」と同じに書く |
-| 段階ごとの予定が変わった | [roadmap.md](roadmap.md)。中身は open.md や各文書にリンクし、書き写さない |
+| 段階ごとの方針が変わった | [roadmap.md](roadmap.md)。方針だけを書き、問いや済んだことは open.md や各文書に置いて書き写さない |
 | 回数・件数・重みなどの値を変えた | コードに同梱した既定値のファイルだけを直す（下の「値の正本」）。文書には値を書き写さない。値を決めた理由は decisions.md に残す |
 | 実装と文書が食い違った | 文書の頭の「固さ」で分ける。固める核なら実装を直さず、open.md に報告として置く。後から記録する層なら、実装に合わせて OctantSpecs を直す PR を出す（まとめて 1 つの PR にしてよい） |
 | 確かめずに書いた | 「推測」と書く |
@@ -24,7 +24,7 @@ OctantSpecs の文書を書き足したり直したりするときの決まり�
 - 仕様に関わる文書はすべてこのリポジトリに置きます。両方に関わるもの（契約、全体の計画、両方に効く決定）は最上位と `contracts/`、`plans/` に、片方だけに関わるものはリポジトリ名のフォルダ（`octantvector/` など）に置きます。
 - 直下の `GettingStarted_ja.md` と `GettingStarted_en.md` は利用者に向けて書き直したもので、仕様の写しとはみなしません。利用者が仕様を読まなくても使えるように書き、仕様へのリンクに頼りません。仕様や画面が変わったら、合わせて直します。「既知の問題」も、直ったものは消し、新しく分かったものは足します。日本語と英語は同じ PR で合わせて直します。
 - コードの変更で仕様が変わるときは、コードの PR と一緒にこのリポジトリへの PR も出します。公開（リリース）の前は、契約の形や計画は後から合わせてよい（[憲法の原則 10](constitution.md#10-段階と文書の固さ)）。
-- 部品のパッケージの版（OctantVector 0.5.0 など）と、ゲームや外の MOD の今の版は、本文に書きません。いつからのことかは日付で書き、要るときは PR か Issue の番号を添えます。今の組み合わせは各リポジトリの README の「組み合わせる版」にだけ書きます。版を書くのは、契約の版（各契約の冒頭と「版ごとの変更」）、[決まったことの記録](decisions.md)、確かめたときの記録（「1.40.8 の環境で確認」のように、そのとき確かめた版）だけです。
+- 部品のパッケージの版（OctantVector 0.5.0 など）と、ゲームや外の MOD の今の版は、本文に書きません。いつからのことかは日付で書き、要るときは PR か Issue の番号を添えます。今の組み合わせはどこにも書き写しません。支えるのは各部品の最新の版どうしだけで、依存の版の正本は各リポジトリの依存のファイル（`pyproject.toml`、`OCTANTSPECS_REF`、`mod/qpm.json` など）です。ゲームの版は各リポジトリの README の冒頭にだけ書きます。版を書くのは、契約の版（各契約の冒頭と「版ごとの変更」）、[決まったことの記録](decisions.md)、確かめたときの記録（「1.40.8 の環境で確認」のように、そのとき確かめた版）だけです。
 - ファイルの場所と、コードが番号で指す節（`plans/presets.md` の節など）は動かしません。消した節は見出しを残します。
 - main への変更は PR にし、メンテナーが承認してからマージします。
 - BeatOctant に置く公開の写しは PR と Issue を受けません。写しを読んで気づいたことは [Discord の BeatOctant サーバー](https://discord.gg/gx6k3nKZBe)で知らせてもらい、直すのはこのリポジトリの PR で行います。脆弱性の知らせ方は [SECURITY.md](SECURITY.md) にあります。
@@ -45,6 +45,12 @@ OctantSpecs の文書を書き足したり直したりするときの決まり�
 - OctantHarvest: `src/octantharvest/defaults.json`
 - OctantVector: `src/octantvector/common/params.py` と `src/octantvector/generation/config.py`
 
+## ほかの repo を使うとき
+
+- 本線のコード（`src/` など、配布物に入るもの）は、ほかの repo の公開の口だけを使います。OctantVector なら `octantvector.runtime`・`octantvector.generation`・`octantvector.plugin` から import できる名前で、その下のモジュールは使いません
+- テストは、ほかの repo の内部を使ってかまいません。例: OctantVectorPlugins のテストは、Demucs を動かさないように `octantvector.generation.encoders.stem` の分離器を偽物に差し替え、登録されたビューを `octantvector.generation.encoders.get` で引きます。ほかの repo の内部が変わってテストが落ちたら、テストのほうを直します。テストのためだけに公開の口は足しません
+- `spikes/`（OctantPath は `probes/` も）は、[憲法の原則 10](constitution.md#10-段階と文書の固さ) のとおり、ほかの repo の内部を使ってかまいません。本線のコードと配布物は `spikes/` に依存しません
+
 ## 検査
 
 `python3 tools/check.py` が、スキーマ、例、Markdown のリンクと見出しへのリンクを確かめます。PR の CI でも同じものが走ります。
@@ -63,11 +69,11 @@ Organization BeatOctant の写しは、メンテナーが `python3 tools/mirror.
 - 下書きに付いていないものは、公開する前に手で足します。OctantPath は MOD の DLL（ゲームの入った PC でビルドしたもの。`.pdb` は付けない）、OctantCompass は承認して署名した DB の全量の tar です。
 
 ````markdown
-**Dev build: unstable, and things may break between versions.** BeatOctant is an unofficial fan project for Beat Saber. It is built mostly with an AI coding agent; people decide and check what goes in. It does not generate maps.
+**Dev build: unstable, and things may break between versions.** BeatOctant is an unofficial fan project for Beat Saber. BeatOctant is written mostly with AI coding agents (Anthropic's Claude). The maintainer decides what to build and reviews every change. It does not generate maps; it recommends existing maps from BeatSaver.
 
 ## Works with
 
-- Beat Saber <版> (PC)  <!-- OctantPath の README の「組み合わせる版」の値。OctantPathAndroid: Beat Saber <版> (Quest) -->
+- Beat Saber <版> (PC)  <!-- OctantPath の README の「入れ方」に書いたゲームの版。OctantPathAndroid: Beat Saber <版> (Quest) -->
 - The latest release of each other part: OctantPath <vX.Y.Z>, OctantCompass <vX.Y.Z>, DB <dbVersion>
 
 ## When you upgrade

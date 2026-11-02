@@ -4,7 +4,7 @@ BeatOctant recommends what to play next in Beat Saber, based on your own play hi
 
 [日本語](GettingStarted_ja.md)
 
-> - **This is a Dev build (unstable).** Things may break. Not tested on Windows. See also [Known issues](#known-issues).
+> - **This is a Dev build (unstable).** Things may break. Only some versions have been checked on Windows. See also [Known issues](#known-issues).
 > - **Unofficial.** A fan-made mod and tools, not affiliated with Beat Games or Meta.
 > - **The code is written mostly with AI (Anthropic's Claude).** The maintainer decides what to build and reviews every change. BeatOctant does not generate maps; it recommends existing maps from BeatSaver.
 > - For problems and feedback, use the [BeatOctant Discord server](https://discord.gg/gx6k3nKZBe) (English or Japanese).
@@ -15,9 +15,9 @@ BeatOctant recommends what to play next in Beat Saber, based on your own play hi
 
 | Item | Requirement |
 | --- | --- |
-| OS | Windows 10 or 11 (uses WebView2; not tested) or Linux |
+| OS | Windows 10 or 11 (uses WebView2; see [Known issues](#known-issues) for reports) or Linux |
 | Beat Saber | The version under "Works with" in the OctantPath release notes (the version tested) |
-| Memory | 2 GB or more free besides the game (OctantCompass loads the DB) |
+| Memory | 1 GB or more free besides the game (a loaded DB uses about 1 GB; importing or updating a DB checks it in a separate process that uses about 1 GB more for a short while) |
 | Disk | About twice the DB file's size free (the import unpacks it) |
 | Linux: Beat Saber | Run through Steam's Proton |
 | Linux: OctantCompass | WebKitGTK 4.1 and GTK 3 (`libwebkit2gtk-4.1-0` on Debian/Ubuntu, `webkit2gtk4.1` on Fedora, `webkit2gtk-4.1` on Arch). Tested on Ubuntu 24.04 |
@@ -26,7 +26,7 @@ BeatOctant recommends what to play next in Beat Saber, based on your own play hi
 
 ### Mods
 
-Install the versions that match your game version (the ones your mod manager picks). The lowest versions of the required mods are in `dependsOn` of the OctantPath mod's `manifest.json`.
+Install the versions that match your game version (the ones your mod manager picks). To use BeatSaverVoting, select it in BSManager (it is not selected by default). The lowest versions of the required mods are in `dependsOn` of the OctantPath mod's `manifest.json`.
 
 | Mod | |
 | --- | --- |
@@ -43,14 +43,15 @@ Install the versions that match your game version (the ones your mod manager pic
 | --- | --- |
 | [OctantPath](https://github.com/BeatOctant/OctantPath/releases) (`OctantPath.dll`) | The Beat Saber mod. Shows recommendations in game, downloads songs and rotates them |
 | [OctantCompass](https://github.com/BeatOctant/OctantCompass/releases) | The recommendation server that runs outside the game. Reads the DB and answers OctantPath |
-| [DB](https://github.com/BeatOctant/OctantCompass/releases) (`<version>.full.tar`) | The data used for recommending: numbers computed from audio and charts. It contains no audio or charts |
+| [DB](https://github.com/BeatOctant/OctantDB/releases) | The data used for recommending: numbers computed from audio and charts. It contains no audio or charts. OctantCompass fetches it from its window, so you do not download it by hand |
 | [OctantPath Desktop](https://github.com/BeatOctant/OctantPath/releases) | See recommendations and pick songs on your PC without starting the game. Optional |
 
 ## Install
 
-1. Put `OctantPath.dll` in the game folder's `Plugins`.
+1. Put `OctantPath.dll` in the game folder's `Plugins`. In BSManager, you can also add `OctantPath.dll` with "Import mods" on the Mods screen. Install the required mods yourself.
 2. Start OctantCompass. On Linux, run the Linux build directly, not through Proton (it needs `chmod +x`; from a terminal, `./octantcompass-… gui`).
-3. In OctantCompass's "Advanced" tab, under "Import from a file", pick the DB file (`.tar`) or type its path, and press "Import". You can delete the file afterwards.
+3. In OctantCompass's "Advanced" tab, under "Import from the index", press "Check", then "Import" once it shows what it will fetch and how large it is. The index URL is already filled in. Do the same when a new DB comes out (it does not update by itself).
+   - On a PC without internet, download the DB file (`<version>.full.tar`) from the [OctantDB releases](https://github.com/BeatOctant/OctantDB/releases), then under "Import from a file" pick it or type its path, and press "Import". You can delete the file afterwards.
 4. When the mark at the top right of the window is a filled circle with "Ready", you are set. When unused (30 minutes by default) the DB is released and it shows a ring with "Resting"; it loads again on the next request, so you can keep using it. A diamond means stopped.
 5. Pair (once, even on the same PC).
    1. In OctantCompass's "Status" tab, press "Pairing code" (6 digits, valid for 5 minutes).
@@ -60,6 +61,10 @@ Install the versions that match your game version (the ones your mod manager pic
 Start OctantCompass before the game. "Start at login" in "Advanced" does this for you (not tested on Windows).
 
 OctantPath Desktop pairs the same way from its "Settings" tab. Desktop is linked as a separate environment from the game.
+
+### Updating
+
+When a new version is out, the OctantCompass window shows a link at the top. To replace OctantCompass, press "Stop" in the old version's window first, then replace the executable. Otherwise the old version keeps running and the window shows the old version at the top left. When the DB format changes, fetch it again with "Import from the index". For OctantPath, replace `Plugins/OctantPath.dll`.
 
 ## Using it
 
@@ -86,10 +91,16 @@ Nothing. Your play history (including accuracy) is not sent to any external serv
 
 - **BeatSaver**: song info, covers, previews and map zips, only for songs you pick or that show up in recommendations. Requests are spaced out to keep the load on BeatSaver low.
 - **GitHub**: on first use, OctantPath Desktop downloads ArcViewer (GPLv3, about 80 MB) for chart previews, one pinned version.
+- **GitHub**: OctantCompass downloads the DB from the OctantDB releases when you press "Import from the index".
+- **GitHub**: OctantCompass asks GitHub's API whether a new version is out, once when its window opens or `serve` starts, then once a day while it runs. GitHub receives only your IP address and a User-Agent with OctantCompass's version; nothing is downloaded or installed. Empty "New version check" in "Advanced" to turn it off.
 
 ### Between OctantPath and OctantCompass
 
-Your play history is handed to the OctantCompass you paired, so recommendations can be computed locally. On the same PC it stays on `127.0.0.1`. If you pair with OctantCompass on another PC, the history goes to that PC over your LAN. OctantCompass only answers the OctantPath you paired. The only time it connects out itself is "Import from the index", which the Dev build does not use.
+Your play history is handed to the OctantCompass you paired, so recommendations can be computed locally. By default OctantCompass listens on `127.0.0.1` port 23287, reachable only from the same PC, so the traffic stays on `127.0.0.1`. If you pair with OctantCompass on another PC, the history goes to that PC over your LAN, as plain unencrypted HTTP.
+
+OctantCompass exchanges recommendations and history only with the OctantPath you paired (it does answer status checks and pairing requests from any device that can reach it). The window's controls work only from the same PC. The only connections OctantCompass makes itself are the two GitHub ones above (getting the DB and checking for a new version).
+
+OctantPath Desktop's screen is a page Desktop serves on `127.0.0.1`; other devices cannot open it.
 
 ### DB license
 
@@ -97,7 +108,7 @@ CC BY-NC-SA 4.0 (non-commercial, share alike). The terms and credits are inside 
 
 ## Known issues
 
-- **Not tested on Windows.** The Windows builds of OctantCompass and OctantPath Desktop are built but have never been run; everything has only been tried on Linux (Proton). Please tell us how it goes on Windows.
+- **Only some versions have been checked on Windows.** A user kindly tried it on Windows and let us know that OctantCompass v0.2.3 (with OctantPath 0.1.3 and DB 2026.10.30.3) worked with the mod without problems. Thank you. OctantCompass from v0.3.0, OctantPath Desktop and "Start at login" have not been checked on Windows yet. Please tell us how it goes on Windows.
 - **Recommendation quality is not well checked yet.** The maintainer hurt a wrist and the right elbow, so there has been little long-session play testing. Please tell us how the recommendations feel: good fits, bad fits, too many, too few.
 - **There are a lot of recommendation types.** They will be trimmed once it is clear which ones people use.
 - **Adding or removing songs while the game is running has not been fully checked against the game.** The in-game UI can only take certain shapes, too.

@@ -20,5 +20,7 @@ OctantHarvest の設定は 1 つの JSON ファイルです。`$OCTANTHARVEST_SE
 - **`paths.models` のモデルは黙って置き換えない。** `octantharvest models` は、記録（`models.json`）と違うファイルがあると止まります（2026-10-16 にこの形を採った。[外部依存](../contracts/external.md)）
 - **`signing.key`（承認のときに版に署名する秘密鍵）はメンテナーの PC にだけ置き、リポジトリには入れない。** 空なら承認できません（[署名](../contracts/distribution.md#署名)）。`signing.publicKey` は OctantVector の `build_index` に `trusted_keys` として渡し、空なら OctantVector が同梱する鍵だけを信じます（メンテナーの鍵は同梱なので書かなくてよい。OctantHarvest #33）。`signing.allowUnsigned` は開発用で、非公開（探求中）の段階での使い方は契約5（OctantHarvest → 配布先 → OctantCompass）の[非公開（探求中）の扱い](../contracts/distribution.md#非公開探求中の扱い)にあります
 - `publish.partSizeMb` は配布先の 1 ファイルの上限より小さくします（GitHub Releases なら 2 GB）
+- **`publish.url` は配布物の置き場所。** OctantVector の `build_index` に `publish_url` として渡し、OctantVector が部分の URL（この値 + `/` + ファイル名）を索引に書きます。`{dbVersion}` は部分の版に置き換わるので、版ごとの GitHub Release に置けます（`https://github.com/<owner>/<repo>/releases/download/{dbVersion}`。2026-11-01、[契約5 の置き場所](../contracts/distribution.md)）。置き場所を決めるのは OctantHarvest で、索引の形は OctantVector が書きます（憲法 4b、契約5）
+- **`export` は DB に書く次元と型。** `{ビュー: {"dim": <整数>, "dtype": "float16" | "int8"}}` を毎回の `release` に渡します（[契約1 の生成側](../contracts/engine-generation.md)）。変えた版は全量になります。公式の DB の値は OctantHarvest の README の例です（音・歌声の 4 つは 128 次元、カバーは 512 次元、どれも int8。2026-11-01）
 
 OctantVector の生成側が断ったこと（`GenerationError`。プラグインの入れ忘れ、モデルのファイルがない、使えない手札など）は、そのコマンドを OctantVector のメッセージで止め、`daily` ではその日の実行の記録（`daily.jsonl`）に残して次の日に続けます（2026-10-14）。自分の DB を作って配る手順は OctantHarvest の README にあります。
