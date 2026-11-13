@@ -92,3 +92,4 @@ MOD と OctantCompass は互いの版を知っているので、どちらを上�
 | 2.0 | 2026-10-23 | エンドポイントの表に `PUT /v1/signals` を足し、認証の行の管理画面を管理 API（`/manage/`）にした。形は変わらない |
 | 2.0 | 2026-10-24 | `imported_play` に任意の `cleared`（PlayerData にその譜面のスコアがある）を足した。省いても今までどおりで、知らない項目は無視するので版は上げない |
 | 2.0 | 2026-10-30 | 手札に任意の `genreLabels`、候補の理由に任意の `hand` と `genre`（契約1（OctantCompass・OctantHarvest → OctantVector）の 1.1）、`recommendation` の event に任意の `hand` を足した。省いても今までどおりで、知らない項目は無視するので版は上げない |
+| 2.0 | 2026-11-07 | 候補に `nps`（契約1 の 1.1、譜面のファイルから測った値。色ノーツのない譜面は null）を足した。OctantPath は画面の NPS をこれで出し、BeatSaver の nps は使わない。知らない項目は無視するので版は上げない |

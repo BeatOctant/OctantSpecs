@@ -9,7 +9,16 @@
 >
 > BeatOctant is an unofficial fan project for Beat Saber. It is not affiliated with, endorsed by, or sponsored by Beat Games or Meta. Beat Saber and Meta Quest are trademarks of their respective owners. Beat Games・Meta とは関係のない非公式の MOD・ツールです。
 
-BeatOctant の仕様に関わる文書をすべて置く場所です。BeatOctant は、OctantPath、OctantPathAndroid、OctantCompass、OctantVector、OctantVectorPlugins、OctantHarvest と、この OctantSpecs をまとめた総称です。コードのリポジトリには、セットアップと使い方の説明と、ここへのリンクだけを置きます。
+BeatOctant の仕様に関わる文書をすべて置く場所です。BeatOctant は、OctantPath、OctantPathAndroid、OctantCompass、OctantVector、OctantVectorPlugins、OctantHarvest と、この OctantSpecs をまとめた総称です。
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![The panel above song select](images/path-panel.png) | ![The mix preview](images/path-mix-preview.png) |
+| The panel above song select. 曲選択の上の板 | The mix preview: swap, drop or play each song. ミックスの下見 |
+| ![Up next on the results screen](images/path-up-next.png) | ![OctantPath Desktop](images/desktop-mix-preview.png) |
+| Up next on the results screen. 結果画面の次の候補 | OctantPath Desktop, without starting the game. ゲームを起動せずに使う Desktop |
 
 ## 概要
 

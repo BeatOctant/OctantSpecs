@@ -50,15 +50,17 @@ Install the versions that match your game version (the ones your mod manager pic
 
 1. Put `OctantPath.dll` in the game folder's `Plugins`. In BSManager, you can also add `OctantPath.dll` with "Import mods" on the Mods screen. Install the required mods yourself.
 2. Start OctantCompass. On Linux, run the Linux build directly, not through Proton (it needs `chmod +x`; from a terminal, `./octantcompass-… gui`).
-3. In OctantCompass's "Advanced" tab, under "Import from the index", press "Check", then "Import" once it shows what it will fetch and how large it is. The index URL is already filled in. Do the same when a new DB comes out (it does not update by itself).
+3. In OctantCompass's "Advanced" tab, under "Import from the index", press "Check", then "Import" once it shows what it will fetch and how large it is. Do the same when a new DB comes out.
    - On a PC without internet, download the DB file (`<version>.full.tar`) from the [OctantDB releases](https://github.com/BeatOctant/OctantDB/releases), then under "Import from a file" pick it or type its path, and press "Import". You can delete the file afterwards.
-4. When the mark at the top right of the window is a filled circle with "Ready", you are set. When unused (30 minutes by default) the DB is released and it shows a ring with "Resting"; it loads again on the next request, so you can keep using it. A diamond means stopped.
+4. When the top right of the window shows "Ready", you are set. After a while unused it shows "Idle"; it loads again on the next request, so you can keep using it.
+
+   ![The OctantCompass status tab: ready, with the DB version and the paired OctantPath setups](images/compass-status.png)
 5. Pair (once, even on the same PC).
    1. In OctantCompass's "Status" tab, press "Pairing code" (6 digits, valid for 5 minutes).
    2. In Beat Saber, press "OctantPath" in the left menu, enter the code under "Connection to OctantCompass", and press "Pair". Leave the address empty if it is the same PC.
    3. "Connected" means you are linked.
 
-Start OctantCompass before the game. "Start at login" in "Advanced" does this for you (not tested on Windows).
+Start OctantCompass before the game. "Start at login" in "Advanced" does this for you. On Windows it opens the window minimized at login, so the taskbar shows it is running; closing the window leaves it running in the background.
 
 OctantPath Desktop pairs the same way from its "Settings" tab. Desktop is linked as a separate environment from the game.
 
@@ -68,16 +70,31 @@ When a new version is out, the OctantCompass window shows a link at the top. To 
 
 ## Using it
 
-- **Mix**: pick a song in song select, press "Mix" and choose a type. A preview of a list starting from that song appears. Swap songs that don't fit with "⇔" or drop them with "✕", and add one more at a time with "Add a song" (up to 20). A downloaded song shows "▶", which selects it in song select (the preview opens again when you come back from playing). If it looks good, "Create" downloads them and opens the "OctantPath mix" playlist (replaced each time). Use "Save" to keep a list as its own playlist.
+- **Mix**: pick a song in song select, press "Mix" and choose a type. A preview of a list starting from that song appears. Swap songs that don't fit with "⇔" or drop them with "✕", and add one more at a time with "Add a song" (up to 20). A downloaded song shows "▶", which selects it in song select (the preview opens again when you come back from playing). If it looks good, "Create" downloads them and opens the mix playlist, named after the mix type (replaced each time). Use "Save" to keep a list as its own playlist.
+
+  ![The mix preview, with ✕, ⇔ and ▶ on each song](images/path-mix-preview.png)
 - **Recommendation panel**: the panel floating over song select lets you preview songs in the list and "Get" one to download and select it. With "Auto next" on, the next song in the list is selected when you come back from playing.
+
+  ![The panel above song select: icons on the top row, shortcuts below](images/path-panel.png)
+
+  When you finish a song, the results screen shows the next candidates (Up next).
+
+  ![Up next on the results screen](images/path-up-next.png)
 - **Your play history feeds the recommendations**: clears, fails, favorites and upvotes are used. With little history at first, recommendations are rough. More history is meant to give better fits, but this has not been well checked.
-- **Desktop**: without starting the game, choose a starting song and a type to see recommendations, preview them, view charts in ArcViewer and make playlists.
+- **Desktop**: without starting the game, choose a starting song and a type to see recommendations, preview them, view maps in ArcViewer and make playlists.
+
+  ![OctantPath Desktop: owned maps on the left, seed and type in the middle, preview and song details on the right](images/desktop-mix-preview.png)
 
 ### Downloaded songs (trials)
 
 Songs OctantPath downloads are trials, kept in `UserData/OctantPath/Levels`, apart from your usual `CustomLevels`. Songs you get from the preview ("↓" or "Create") are trials too.
 
-By default, at game start, favorited, upvoted and replayed songs move to `CustomLevels`, while downvoted songs, songs left unplayed for a while (15 days you launch the game, by default), and the oldest songs over the "Size limit for trial songs" are deleted. Songs in other playlists are never deleted. Only trials OctantPath downloaded are deleted; songs you installed yourself and your play records are never touched.
+By default, at game start, songs marked to keep move to `CustomLevels`, while downvoted songs, songs left unplayed for a while (15 days you launch the game, by default), and the oldest songs over the "Size limit for trial songs" are deleted. Songs in other playlists are never deleted. Only trials OctantPath downloaded are deleted; songs you installed yourself and your play records are never touched.
+
+A song is kept when you favorite or upvote it, play it a few times, or keep it with the lamp.
+
+- **Lamp**: a trial song shows an orange lamp at the right end of its row on the recommendation panel and at the right end of the song title row on the results screen. Point at it to see which launch day it is on, out of the limit. Press it to keep the song: the lamp turns green, and the song moves to `CustomLevels` the next time you start the game (not while you are playing). Until it moves, press again to undo. Keeping is not a like, so it does not affect recommendations. Songs that are kept anyway (favorited, upvoted or played a few times) and songs that are not trials show no lamp. The lamp does not say whether the size limit will delete a song.
+- **Playlists**: OctantPath's playlists are in `Playlists/OctantPath`. "OctantPath Saved" holds the songs kept from trials and moved to `CustomLevels` (not trials still on trial). Being in the playlist that "Create" opens does not protect a trial; it is still deleted when its time is up. A mix you "Save" is treated like any other playlist, so its songs are never deleted.
 
 To keep everything, turn off "Delete trial maps automatically": OctantPath then neither deletes nor moves trials, and only writes what it would have done to the log. If `settings.json` cannot be read, or a limit is set to 0 or below, nothing is deleted.
 

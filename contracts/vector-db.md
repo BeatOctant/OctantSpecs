@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `manifest.json` | 版、ビューの一覧（ビューごとのクレジットを含む）、DB 全体の利用条件とクレジット（`notice`）、各ファイルのハッシュ | — |
 | `maps.parquet` | 版単位のメタ情報（`hash`、アーティスト、マッパー、長さ、公開日） | 1行 = 1版 |
-| `charts.parquet` | 譜面単位のメタ情報（`hash`、`characteristic`、`difficulty`、NPS、NJS、Pass、Tech、`play_style`） | 1行 = 1譜面 |
+| `charts.parquet` | 譜面単位のメタ情報（`hash`、`characteristic`、`difficulty`、譜面のファイルから測った `nps`（色ノーツの数 / 最初から最後の色ノーツまでの秒。色ノーツがなければ空。BeatSaver の nps は使わない）、BeatSaver に書かれた NJS、Pass、Tech、`play_style`、譜面のファイルから測った `njs_play`（遊ぶときの NJS）・`jd`（ジャンプ距離 m）・`reaction_s`（反応時間 秒）・`nps_peak`（2 秒の窓の密度の 95 百分位。同じ時刻のノーツは同じ窓に数える）） | 1行 = 1譜面 |
 | `superseded.parquet` | 旧版の `hash` と、同じマップの現行版の `hash` の対応 | 1行 = 1旧版 |
 | `views/<id@version>.npy` | ビューのベクトル（校正で正規化した値。型はマニフェストのビューの `dtype` で、`float16` か、次元ごとの `scale` を掛けて使う `int8`） | そのビューがある行だけ |
 | `views/<id@version>.rows.npy` | そのビューがある行の番号（`maps` か `charts` の行） | — |
@@ -101,7 +101,8 @@
       "credits": ["MusicBrainz artist IDs, https://musicbrainz.org/, core data under CC0", "ListenBrainz similar artists, …"]
     }
   },
-  "chartMetrics": { "pass": "swing_flow@11", "tech": "swing_flow@11" },
+  "chartMetrics": { "pass": "swing_flow@13", "tech": "swing_flow@13", "nps": "chart_timing@3", "njs_play": "chart_timing@3",
+                    "jd": "chart_timing@3", "reaction_s": "chart_timing@3", "nps_peak": "chart_timing@3" },
   "presets": [
     { "id": "chart_genre", "group": "譜面", "label": "曲調も近いマップ", "inputs": [{ "kind": "seed" }],
       "handling": "narrow_then_rank", "knobs": { "narrow": { "clap_htsat_unfused": 0.5, "mert_v1_95m": 0.5 }, "rank": { "chart_patterns": 1 } } }
@@ -161,3 +162,6 @@
 | 1.1 | 2026-10-20 | 役割名に `language`、`cover`、`mapper` を、関係のビューに `beatsaver_mappers@1` を、`norm` に `none` を足した。形は変わらない（決定、OctantVector 0.8.0） |
 | 1.1 | 2026-10-29 | `charts.parquet` の Pass と Tech を埋めるようにし、`chartMetrics` に埋めたビューを書くようにした。形は変わらない |
 | 2.0 | 2026-11-01 | ベクトルのビューの `dtype` に `int8`（次元ごとの `scale`）を足し、エンコーダより少ない次元（`encoderDim`）で書けるようにした。1.x の読み手は int8 を読み違えるのでメジャー版。1.x の DB は読まない（移行はしない）（OctantVector 0.13.0） |
+| 2.0 | 2026-11-05 | `charts.parquet` に、譜面のファイルから測った `njs_play`・`jd`・`reaction_s`・`nps_play`・`nps_peak` を足した（`chartMetrics` は `chart_timing@1`）。Dev 版の形の変更なので版を上げない。0.14.0 より前の DB は読まない（移行はしない）（OctantVector 0.14.0） |
+| 2.0 | 2026-11-07 | `charts.parquet` の `nps` を、BeatSaver のカタログの値から譜面のファイルから測った値（`chart_timing@2`）にし、`nps_play` を外した。BeatSaver の nps は、BPM の区間のファイルの外の拍を 0 秒とするので負になる譜面がある。Dev 版の形の変更なので版を上げない |
+| 2.0 | 2026-11-12 | `nps_peak` の窓で、同じ時刻のノーツを数え落としていたのを直した（`chart_timing@3`）。v2 の Info.dat で、rank から付けた難易度の名前がほかの譜面と重なる set は、そのマップを計算の失敗にする（どの譜面がカタログのどれか決められないため）。列は変わらないので版を上げない（OctantVector 0.14.0） |

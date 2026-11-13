@@ -106,3 +106,5 @@ DB のマニフェストに手札があれば、それで既定の手札を全�
 | 1.1 | 2026-10-25 | `params` に足切り（`ceiling`、`ceilingFeatures`、`ceilingPercentile`、`floorFeatures`、`floorBelowMedian`、`ceilingMinClears`）を足し、API の版を 1.1 にした |
 | 1.1 | 2026-10-29 | 要求に `genreFrom` と `mix`、扱い方に `mixed`、`params` に `chainEvery`・`chainFirstWeight`・`mixPriorDrafts` を足した。候補の理由に `hand` を足した |
 | 1.1 | 2026-10-30 | 要求と扱い方 `near` に `all` を足した。候補の理由に、一覧を絞った語の `genre` を、手札に `genreLabels` を足した |
+| 1.1 | 2026-11-03 | `params` に、好意のマップのうち最近遊んでいないものだけを出す `revisitDays` を足した |
+| 1.1 | 2026-11-07 | `recommend` の各項目に、譜面のファイルから測った `nps`（色ノーツのない譜面は null）を足した。呼ぶ側は画面の NPS をこれで出し、BeatSaver の nps は使わない。知らない項目は無視するので版は上げない |

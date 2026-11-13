@@ -82,8 +82,8 @@
     },
     "stage": {
       "type": "string",
-      "description": "recommendation の段階（shown、downloaded、selected など）。",
-      "examples": ["shown", "downloaded", "selected"]
+      "description": "recommendation の段階（shown、previewed、skipped、downloaded、selected など）。",
+      "examples": ["shown", "previewed", "skipped", "downloaded", "selected"]
     }
   },
   "allOf": [

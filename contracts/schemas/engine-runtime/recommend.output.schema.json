@@ -79,6 +79,7 @@
         "characteristic",
         "difficulty",
         "rank",
+        "nps",
         "reason"
       ],
       "properties": {
@@ -86,6 +87,10 @@
           "description": "1 から始まる順位",
           "type": "integer",
           "minimum": 1
+        },
+        "nps": {
+          "description": "譜面のファイルから測った NPS（契約2 の charts.parquet の nps）。色ノーツのない譜面は null。表示のためのもので、BeatSaver の nps の代わりに出す（BeatSaver の値は負になる譜面がある）",
+          "type": ["number", "null"]
         },
         "reason": {
           "$ref": "#/$defs/reason"

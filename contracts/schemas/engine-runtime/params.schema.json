@@ -18,6 +18,13 @@
       "type": "boolean",
       "x-defaultIn": "OctantVector"
     },
+    "revisitDays": {
+      "description": "0 より大きければ、候補を、好意のマップ（OctantVector 法 4.1）のうち最後のプレイがこの日数より前のものだけにする（「久しぶり」）。プレイの記録がない好意のマップ（OctantPath を入れる前のプレイだけ）は前に遊んだものとして入れる。この候補には既知の除外（`includeKnown`）を当てず、削除したマップと要求の `exclude` は外す。日数は要求を受けた時刻（UTC）から数える。0 は使わない（2026-11-03）",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3650,
+      "x-defaultIn": "OctantVector"
+    },
     "recentPlays": {
       "description": "ジャンルの語の入口で「最近」とみなすプレイの数",
       "type": "integer",

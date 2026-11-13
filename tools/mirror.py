@@ -65,7 +65,7 @@ EXCLUDE = {"spikes", "probes", ".claude", "CLAUDE.md", ".github/dependabot.yml"}
 # 写す最上位のパス。ここに無いものが元にあれば止める（足すときは、写してよいかを確かめてからここに書く）
 COMMON = {".gitattributes", ".github", ".gitignore", "LICENSE", "README.md", "SECURITY.md"}
 TOP = {
-    "OctantSpecs": COMMON | {"CONTRIBUTING.md", "GettingStarted_en.md", "GettingStarted_ja.md", "octantcompass", "octantharvest",
+    "OctantSpecs": COMMON | {"CONTRIBUTING.md", "GettingStarted_en.md", "GettingStarted_ja.md", "images", "octantcompass", "octantharvest",
                           "octantpath", "octantvector", "constitution.md", "contracts", "decisions.md", "open.md", "plans",
                           "roadmap.md", "tools"},
     "OctantVector": COMMON | {"THIRD_PARTY_NOTICES.md", "pyproject.toml", "src", "tests", "uv.lock"},
