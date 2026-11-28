@@ -62,6 +62,11 @@ Install the versions that match your game version (the ones your mod manager pic
 
 Start OctantCompass before the game. "Start at login" in "Advanced" does this for you. On Windows it opens the window minimized at login, so the taskbar shows it is running; closing the window leaves it running in the background.
 
+To start it with the game instead (from OctantCompass v0.5.0), first import the DB and pair in the window as above, then put this in Beat Saber's launch options in Steam, BSManager or the tool you start the game from (in Steam, "Properties" → "Launch Options"). Starting the game starts OctantCompass without a window, and quitting the game stops it (one already running from login or the window is left running). It can be combined with other commands such as `taskset`, before or after it. The launch options of the tool that starts the game are the ones used. It has been checked on Linux (Proton), not yet on Windows.
+
+- Linux: `/path/to/octantcompass launch %command%`
+- Windows: `"C:\path\to\octantcompass.exe" launch %command%`
+
 OctantPath Desktop pairs the same way from its "Settings" tab. Desktop is linked as a separate environment from the game.
 
 ### Updating

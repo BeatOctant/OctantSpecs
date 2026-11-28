@@ -13,16 +13,10 @@
       "maximum": 1,
       "x-defaultIn": "OctantVector"
     },
-    "includeKnown": {
-      "description": "すでにプレイ・投票・お気に入りしたマップも出すか",
-      "type": "boolean",
-      "x-defaultIn": "OctantVector"
-    },
-    "revisitDays": {
-      "description": "0 より大きければ、候補を、好意のマップ（OctantVector 法 4.1）のうち最後のプレイがこの日数より前のものだけにする（「久しぶり」）。プレイの記録がない好意のマップ（OctantPath を入れる前のプレイだけ）は前に遊んだものとして入れる。この候補には既知の除外（`includeKnown`）を当てず、削除したマップと要求の `exclude` は外す。日数は要求を受けた時刻（UTC）から数える。0 は使わない（2026-11-03）",
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 3650,
+    "filters": {
+      "description": "絞り込み。キーは絞り込みの id（`presets(db)` の `filters` の一覧にあるもの）、値はその絞り込みの値。形は一覧の `type` で決まる: set は exclude・include・only のどれか（一覧の modes にあるもの）、range は {min, max}（数、どちらも任意）、values は {only: [文字列]}、{exclude: [文字列]} か {sameAsSeed: true}（起点の譜面の値をすべて持つ。起点のない要求では無視して ignoredFilters に入れる）。値の形はこのスキーマでは確かめず、OctantVector が一覧に照らして確かめる。一覧にない id と、形や modes の合わない値は止めずに無視し、recommend の戻り値の ignoredFilters に入れる。id は元を接頭辞にする（db.length、player.known）。省いた id は絞らない（絞らない値は type で決まる）。手札の絞り込み（request の handFilters）が同じ id を持てば、そちらを使う。振る舞いは契約1 の「絞り込み」（2026-11-14）",
+      "type": "object",
+      "additionalProperties": true,
       "x-defaultIn": "OctantVector"
     },
     "recentPlays": {
@@ -171,13 +165,8 @@
       "maximum": 1,
       "x-defaultIn": "plans/difficulty-fit.md#設定"
     },
-    "ceiling": {
-      "description": "足切りを使うか。真なら、ceilingFeatures のどれかで本人の上限を超える譜面と、floorFeatures のどれかで下限を下回る譜面を、狙いと別に、どの手札でも外し、広げて戻さない。挑戦の狙いは、狙いの近くに足りないとき上限の下で一番難しいものを取る。値のない譜面は残す（2026-10-25）",
-      "type": "boolean",
-      "x-defaultIn": "OctantVector"
-    },
     "ceilingFeatures": {
-      "description": "上限を決める譜面の指標（契約2（DB 生成 ↔ 推薦コア）の charts.parquet の列。pass、tech）。DB にない指標は使わない",
+      "description": "絞り込み `player.outOfRange` の上限を決める譜面の指標（契約2（DB 生成 ↔ 推薦コア）の charts.parquet の列。pass、tech）。DB にない指標は使わない",
       "type": "array",
       "items": {
         "type": "string"

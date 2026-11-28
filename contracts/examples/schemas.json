@@ -20,5 +20,11 @@
   "mod-api/error.json": "mod-api.openapi.yaml#/components/schemas/ErrorResponse",
   "mod-api/error.unauthorized.json": "mod-api.openapi.yaml#/components/schemas/ErrorResponse",
   "mod-api/error.version_mismatch.json": "mod-api.openapi.yaml#/components/schemas/ErrorResponse",
-  "mod-api/error.unknown_preset.json": "mod-api.openapi.yaml#/components/schemas/ErrorResponse"
+  "mod-api/error.unknown_preset.json": "mod-api.openapi.yaml#/components/schemas/ErrorResponse",
+  "engine-runtime/charts.output.json": "schemas/engine-runtime/charts.output.schema.json",
+  "engine-runtime/count.output.json": "schemas/engine-runtime/count.output.schema.json",
+  "mod-api/charts.request.json": "mod-api.openapi.yaml#/components/schemas/ChartsRequest",
+  "mod-api/charts.response.json": "mod-api.openapi.yaml#/components/schemas/ChartsResponse",
+  "mod-api/count.request.json": "mod-api.openapi.yaml#/components/schemas/CountRequest",
+  "mod-api/count.response.json": "mod-api.openapi.yaml#/components/schemas/CountResponse"
 }

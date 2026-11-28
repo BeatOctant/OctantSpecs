@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BeatOctant/OctantSpecs/contracts/schemas/engine-runtime/count.output.schema.json",
+  "title": "契約1（OctantCompass・OctantHarvest → OctantVector） count の戻り値",
+  "description": "db の絞り込みに合う、DB のマップと譜面の数（2026-11-27）。数えるのは DB の行で、プレイヤーとの関係（player の絞り込み）は使わない。行の一覧は返さない。呼ぶ側は知らない項目を無視する。",
+  "type": "object",
+  "required": ["dbVersion", "maps", "charts", "ignoredFilters"],
+  "properties": {
+    "dbVersion": {
+      "description": "使った dbVersion",
+      "type": "string"
+    },
+    "maps": {
+      "description": "合う譜面を 1 つ以上持つマップの数",
+      "type": "integer",
+      "minimum": 0
+    },
+    "charts": {
+      "description": "合う譜面の数",
+      "type": "integer",
+      "minimum": 0
+    },
+    "ignoredFilters": {
+      "description": "filters のうち、その DB の db の絞り込みの一覧にない id（player の id を含む）か、形の合わない値だったので無視した id の一覧。なければ空の配列",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

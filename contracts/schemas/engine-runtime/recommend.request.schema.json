@@ -41,7 +41,7 @@
       }
     },
     "narrow": {
-      "description": "任意。先に絞り込む軸と重み（weights と同じ形）。起点（なければ履歴）にこの軸で近いマップを、除くマップを除いて params の narrowTopMaps 件だけ残し、その中を weights で並べる。DB や基準が使えない名前は weights と同じく無視して ignoredWeights に入れ、すべて無視したら絞らない",
+      "description": "任意。先に絞り込む軸と重み（weights と同じ形）。起点（なければ履歴）にこの軸で近いマップを、母集団（絞り込みと exclude で決まる）の中から params の narrowTopMaps 件だけ残し、その中を weights で並べる。DB や基準が使えない名前は weights と同じく無視して ignoredWeights に入れ、すべて無視したら絞らない",
       "type": "object",
       "additionalProperties": {
         "type": "number"
@@ -75,6 +75,10 @@
       "description": "任意。1 マップから返す譜面の数。既定は 1",
       "type": "integer",
       "default": 1
+    },
+    "handFilters": {
+      "description": "任意。手札のつまみ filters（expand_preset が置く。呼ぶ側は書かない）。形は params の filters と同じ。recommend は params.filters に id ごとに重ね、同じ id はこちらを使い、置き換えた id を戻り値の overriddenFilters に入れる（契約1 の「絞り込み」、2026-11-14）",
+      "$ref": "params.schema.json#/properties/filters"
     },
     "exclude": {
       "description": "任意。出さないマップ（hash）か譜面と、任意の理由の文字列",
@@ -113,7 +117,7 @@
       }
     },
     "mix": {
-      "description": "任意。複数の手札から 1 つの一覧を作る（扱い方 mixed を expand_preset が展開したもの）。要素ごとに request で推薦し（count と chartsPerMap は外側のもの。要素の difficulty が省かれているか auto なら外側のもの）、count 件の枠を手札の重みで分ける（どの手札にも 1 つ以上。最大剰余）。手札の重みは、その手札の前の推薦への反応（契約3（OctantPath ↔ OctantCompass）の recommendation の event。ダウンロードか選んだら残した、外したか入れ替えたら飛ばした）から残した割合を推薦ごとに出して平均し、すべての手札の平均へ params の mixPriorDrafts 件分寄せたもの。推薦がなければ同じ重み。重い手札から 1 つずつ交互に並べ、前の手札が置いた譜面とマップは後の手札に回し、埋められない枠はほかの手札が埋める。反応は枠の数だけを変え、手札の中の順位と好意の判定は変えない。各候補の理由の hand にその手札の id が入る。mix があると、外側のほかの条件（seed などの絞り込み）は使わない（2026-10-29）",
+      "description": "任意。複数の手札から 1 つの一覧を作る（扱い方 mixed を expand_preset が展開したもの）。要素ごとに request で推薦し（count と chartsPerMap は外側のもの。要素の difficulty が省かれているか auto なら外側のもの）、count 件の枠を手札の重みで分ける（どの手札にも 1 つ以上。最大剰余）。手札の重みは、その手札の前の推薦への反応（契約3（OctantPath ↔ OctantCompass）の recommendation の event。ダウンロードか選んだら残した、外したか入れ替えたら飛ばした）から残した割合を推薦ごとに出して平均し、すべての手札の平均へ params の mixPriorDrafts 件分寄せたもの。推薦がなければ同じ重み。重い手札から 1 つずつ交互に並べ、前の手札が置いた譜面とマップは後の手札に回し、埋められない枠はほかの手札が埋める。反応は枠の数だけを変え、手札の中の順位と好意の判定は変えない。各候補の理由の hand にその手札の id が入る。mix があると、外側のほかの条件（seed などの絞り込み）は使わない（2026-10-29）。ミックスの手札の filters は、expand_preset が各要素の request.handFilters に重ねて置く（要素の手札の値が先）。外側の handFilters は使わない。params.filters は各要素に効き、overriddenFilters は要素ごとの和集合（2026-11-14）",
       "type": "array",
       "minItems": 1,
       "items": {

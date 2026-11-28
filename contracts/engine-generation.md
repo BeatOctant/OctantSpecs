@@ -23,6 +23,7 @@ OctantHarvest は、収集した入力（[契約4（OctantHarvest の収集結�
 - `release` は、収集結果にアーティストの 2 つのファイル（[契約4（OctantHarvest の収集結果 → OctantVector）](generation-input.md)）があれば、関係のビュー `listenbrainz_artists@<取得日>`（役割 `artist`。[契約2（DB 生成 ↔ 推薦コア）のビューの種類](vector-db.md#ビューの種類)）を書く。なければ前の版のものを引き継ぐ（2026-10-12 決定）
 - `views` には、エンコーダのビューのほかに、カタログから作る関係のビュー `beatsaver_mappers`（譜面の作者。役割 `mapper`。[契約2（DB 生成 ↔ 推薦コア）のビューの種類](vector-db.md#ビューの種類)）を名指しできる。計算も校正もしないので、`compute`・`calibrate`・`models` は読み飛ばし、`release` が版を作るたびにカタログから作って入れる。名指ししなければ入れず、前の版のものも引き継がない（2026-10-20 決定）
 - `release` の `export` は、ビューごとに DB へ書く次元（エンコーダの次元以下。主成分に写す）と型を決める（[契約2 の版 2.0](vector-db.md)）。指定は校正の一部になるので、変えた版は全量になり、同じ指定のあいだは差分を作れる。主成分の行列は保存先（`<store>/calibration/basis/`）に残す。ジャンルのビューの次元は減らせない（2026-11-01、OctantVector 0.13.0）
+- `release` は、マニフェストの `filters`（`db` の絞り込みの宣言）を確かめて書く（[契約2 の `filters`](vector-db.md)）。自分が書く表の項目をすべて出す（出す項目を受け取る形は、要るまで持たない。2026-11-17）
 - `release` は、手札のうち新しい DB で使えないもの（[契約1（OctantCompass・OctantHarvest → OctantVector）の手札が使えるとき](engine-runtime.md#手札が使えるとき)の決まりで外れるもの、同じ `id`）があれば、何も書かずにエラーで止まる。作者がその場で気づけるように、推薦側のように黙って外さない
 
 いつ呼ぶか、どの版を承認して載せるか、配布先へのアップロードは OctantHarvest が決めます。作るものの形は[契約2（DB 生成 ↔ 推薦コア）](vector-db.md)、受け取るものは[契約4（OctantHarvest の収集結果 → OctantVector）](generation-input.md)で、OctantVector の中の手順は [OctantVector の設計](../octantvector/design.md)にあります。

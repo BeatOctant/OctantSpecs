@@ -2,7 +2,7 @@
 
 > 固さ: 後から記録する層（[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）。公開（リリース）の前は実装が先で、この文書と OpenAPI を後から合わせます。
 
-版 2.0 · 境界: OctantPath（MOD）↔ OctantCompass · 実装する側: OctantPath と OctantCompass · 形の正本: [mod-api.openapi.yaml](mod-api.openapi.yaml) · 例: [examples/mod-api/](examples/mod-api/)
+版 3.1 · 境界: OctantPath（MOD）↔ OctantCompass · 実装する側: OctantPath と OctantCompass · 形の正本: [mod-api.openapi.yaml](mod-api.openapi.yaml) · 例: [examples/mod-api/](examples/mod-api/)
 
 項目の形と意味はスキーマにだけ書き、この文書は項目をまたぐ振る舞いだけを書きます（[契約の決まり](README.md)）。
 
@@ -39,6 +39,8 @@ MOD（OctantPath）と OctantCompass は別々のリポジトリで別々に更�
 | `PUT /v1/signals` | MOD が持つシグナルの正本を丸ごと送り、OctantCompass が持つものを置き換える | `replaceSignals` |
 | `POST /v1/signals` | MOD が観測したシグナルと、取り込んだ導入前の記録の送信 | `sendSignals` |
 | `POST /v1/profile` | 推定した実力と好みの表示 | `getProfile` |
+| `POST /v1/charts` | hash ごとの DB のマップと譜面の値（作者のアカウント ID、NPS など） | `getCharts` |
+| `POST /v1/count` | `db` の絞り込みに合う DB のマップと譜面の数 | `countCharts` |
 
 各操作の振る舞い（順位を変えないこと、前もって頼めること、signal の送り方と受け取り方など）は、OpenAPI の各操作の `description` にあります。ここには、操作をまたぐことと MOD の側の振る舞いだけを書きます。
 
@@ -47,6 +49,7 @@ MOD（OctantPath）と OctantCompass は別々のリポジトリで別々に更�
 - OctantPath は `/v1/health` の `presetsRevision` が変わったときと、`unknown_preset` を受けたときに一覧を取り直します
 - 導入済みのマップも推薦に入ります。MOD は導入済みのものを取り直さずに表示します。出さないものを渡すかは、MOD が場面ごとに決めます（例: お試し枠の自動ダウンロードでは導入済みを除く）
 - OctantCompass が受け取らなかった event とその理由は、応答の `rejected`（OpenAPI の `SignalsResponse`）にだけ書きます
+- `POST /v1/charts` と `POST /v1/count` は DB の値を返すだけで、OctantCompass は画面のための加工をしません。MOD は表示にだけ使い、推薦の並べ替えには使いません（[憲法の原則 6](../constitution.md#6-octantpath-は第二の推薦評価器にならない)）。`POST /v1/charts` の答えは `dbVersion` ごとに変わらないので、MOD は動いている間 `dbVersion` ごとに覚え、まだ聞いていない hash だけを聞きます。一度に渡せる hash の上限は OpenAPI の `ChartsRequest` にあり、超えるぶんは MOD が分けて送ります（2026-11-27）
 - signal の項目（`recommendation` の任意の `preset` など）の形と意味は [event のスキーマ](schemas/common/event.schema.json)に、OctantVector が推定にどう使うかは[契約1（OctantCompass・OctantHarvest → OctantVector）の履歴の signal の扱い](engine-runtime.md#履歴の-signal-の扱い)にあります
 
 ## 版の食い違い
@@ -93,3 +96,6 @@ MOD と OctantCompass は互いの版を知っているので、どちらを上�
 | 2.0 | 2026-10-24 | `imported_play` に任意の `cleared`（PlayerData にその譜面のスコアがある）を足した。省いても今までどおりで、知らない項目は無視するので版は上げない |
 | 2.0 | 2026-10-30 | 手札に任意の `genreLabels`、候補の理由に任意の `hand` と `genre`（契約1（OctantCompass・OctantHarvest → OctantVector）の 1.1）、`recommendation` の event に任意の `hand` を足した。省いても今までどおりで、知らない項目は無視するので版は上げない |
 | 2.0 | 2026-11-07 | 候補に `nps`（契約1 の 1.1、譜面のファイルから測った値。色ノーツのない譜面は null）を足した。OctantPath は画面の NPS をこれで出し、BeatSaver の nps は使わない。知らない項目は無視するので版は上げない |
+| 3.0 | 2026-11-14 | `/v1/presets` の応答に、使える絞り込みの一覧 `filters`（`Filter`）を足した。MOD は選んだ値を `params.filters` で送る（契約1 の 2.0）。`params` の `includeKnown` と `ceiling` を消し、遊んだマップと難しさの上限は `filters` の `player.known`・`filters` の `player.outOfRange` になった。応答に `ignoredFilters` と `overriddenFilters`（手札の値に置き換えた設定）を足した。消した項目は知らない項目として黙って無視され、古い MOD では遊んだマップや範囲の外の譜面が知らせなく出るので、メジャー版を上げて 426 で止める |
+| 3.0 | 2026-11-17 | `Filter` の値の形 `values` に `{"sameAsSeed": true}`（起点の譜面の値をすべて持つ）を足した（契約1 の 2.0 の追記）。足しただけで、MOD が今まで送る値の意味は変わらない |
+| 3.1 | 2026-11-27 | DB の値を返す `POST /v1/charts`（契約1 の 2.1 の `charts`）と、絞り込みに合う数を返す `POST /v1/count`（同じく `count`）を足した。足しただけなのでマイナー版を上げた。冒頭の版の表示が 2.0 のままだったのを直した |

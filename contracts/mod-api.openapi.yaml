@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: MOD ↔ OctantCompass API（契約3（OctantPath ↔ OctantCompass））
-  version: "2.0"
+  version: "3.1"
   description: |
     ゲーム内の MOD（OctantPath）とゲーム外の推薦サーバー（OctantCompass）の HTTP API。項目の形と意味はこのファイルと、ここから参照する schemas/ が正本。
     共通ルールと、操作をまたぐ振る舞いは contracts/mod-api.md にある。
@@ -106,7 +106,7 @@ paths:
       description: |
         OctantCompass が今受け付けるプリセット（推薦の条件の組み合わせに名前を付けたもの）の一覧。
         OctantPath は一覧をそのままボタンにし、押されたら `preset` の id と、`inputs` でそろえた入力を推薦の要求に入れて送る。
-        プリセットの中の条件（重み、狙い、ジャンルの語、params の一部）は OctantVector が持ち（契約1（OctantCompass・OctantHarvest → OctantVector）の `presets` と `expand_preset`）、OctantCompass は中継するだけで、ここには出さない。
+        プリセットの中の条件（重み、狙い、ジャンルの語、params の一部、絞り込み）は OctantVector が持ち（契約1（OctantCompass・OctantHarvest → OctantVector）の `presets` と `expand_preset`）、OctantCompass は中継するだけで、ここには出さない。
         DB にないビューやジャンルの語を使うプリセットは一覧に入れない（契約1 の「手札が使えるとき」）。
       parameters:
         - $ref: "#/components/parameters/OctantPathApiVersion"
@@ -212,6 +212,70 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "404":
           $ref: "#/components/responses/SeedNotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/VersionMismatch"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/NotReady"
+  /v1/charts:
+    post:
+      operationId: getCharts
+      summary: hash ごとの DB のマップと譜面の値
+      description: |
+        契約1（OctantCompass・OctantHarvest → OctantVector）の `charts` をそのまま返す。OctantCompass は画面のための加工をしない。
+        hash は大文字でも小文字でも受け付け、小文字にそろえる。上限を超える要求、hash の形が違う要求、同じ hash が重なる要求は 400（`invalid_request`）で断り、黙って切らない（2026-11-27）。
+      parameters:
+        - $ref: "#/components/parameters/OctantPathApiVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChartsRequest"
+      responses:
+        "200":
+          description: 契約1 の `charts` の戻り値
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartsResponse"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/VersionMismatch"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/NotReady"
+  /v1/count:
+    post:
+      operationId: countCharts
+      summary: db の絞り込みに合う DB のマップと譜面の数
+      description: |
+        契約1（OctantCompass・OctantHarvest → OctantVector）の `count` をそのまま返す。行の一覧は返さない（数えるのは OctantVector）。
+        例: 「BeatOctant で出せる N のうち M」の N は、`db.mapper` で作者のアカウント ID に絞った `maps`（2026-11-27）。
+      parameters:
+        - $ref: "#/components/parameters/OctantPathApiVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountRequest"
+      responses:
+        "200":
+          description: 契約1 の `count` の戻り値
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponse"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "426":
@@ -458,7 +522,7 @@ components:
     RecommendationResponse:
       type: object
       description: 契約1（OctantCompass・OctantHarvest → OctantVector）の `recommend` の戻り値に `requestId` を足し、`items` を `candidates` と呼んだもの。`unknownEvents` は返さなくてよい。項目の意味は契約1 のスキーマにある。
-      required: [requestId, dbVersion, candidates, aims, replaced, ignoredWeights]
+      required: [requestId, dbVersion, candidates, aims, replaced, ignoredWeights, ignoredFilters, overriddenFilters]
       properties:
         requestId:
           type: string
@@ -473,9 +537,13 @@ components:
           $ref: "schemas/engine-runtime/recommend.output.schema.json#/properties/replaced"
         ignoredWeights:
           $ref: "schemas/engine-runtime/recommend.output.schema.json#/properties/ignoredWeights"
+        ignoredFilters:
+          $ref: "schemas/engine-runtime/recommend.output.schema.json#/properties/ignoredFilters"
+        overriddenFilters:
+          $ref: "schemas/engine-runtime/recommend.output.schema.json#/properties/overriddenFilters"
     PresetsResponse:
       type: object
-      required: [revision, presets]
+      required: [revision, presets, filters]
       properties:
         revision:
           type: string
@@ -485,6 +553,64 @@ components:
           items:
             $ref: "#/components/schemas/Preset"
           description: プリセット。並びは OctantCompass の勧める表示の順。MOD はユーザーが決めた順と、出さないものだけを反映する。
+        filters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Filter"
+          description: |
+            その DB と OctantVector で使える絞り込み（契約1（OctantCompass・OctantHarvest → OctantVector）の「絞り込み」、2026-11-14）。
+            並びは `player` の項目、続いて DB が出す `db` の項目。使える絞り込みがなければ空の配列。
+            MOD は、ユーザーが選んだ値を id ごとに設定に持ち、推薦の要求の `params.filters` で送る。一覧にない id は送らない（送っても無視され `ignoredFilters` に入る）。知らない `type` の絞り込みは出さない。
+            どれを出すか・どこに出すかは MOD が決めてよい（推薦の設定、憲法の原則 5）。製品としての既定（遊んだマップ・削除したマップ・Downvote したマップを外すなど）は MOD の設定の既定値が持つ。手札が同じ id の値を持てば、その手札の推薦ではそちらが使われ、応答の `overriddenFilters` に入る。
+    Filter:
+      type: object
+      required: [id, source, type, label]
+      if:
+        properties:
+          type:
+            const: set
+      then:
+        required: [modes]
+      properties:
+        id:
+          type: string
+          pattern: "^(db|player)\\.[A-Za-z0-9_]+$"
+          description: 絞り込みの名前。`source` を接頭辞にする（`player.known`、`db.length`）。版をまたいで同じ意味のまま変えない。
+        source:
+          enum: [db, player]
+          description: "`db` はマップと譜面の属性（配布 DB の列。意味は契約2 の「絞り込みの項目」の表）、`player` はプレイヤーとの関係（OctantVector が履歴から計算する）。"
+        type:
+          enum: [set, range, values]
+          description: |
+            値の形。`set` は `modes` のどれか。`range` は `{"min", "max"}`（どちらも任意）。`values` は `{"only": [...]}`、`{"exclude": [...]}` か `{"sameAsSeed": true}`（起点の譜面の値をすべて持つ）。
+        label:
+          $ref: "#/components/schemas/LocalizedText"
+          description: 表示名。短く。
+        hint:
+          $ref: "#/components/schemas/LocalizedText"
+          description: 任意。説明（ホバーに出す文）。
+        modes:
+          type: array
+          items:
+            enum: [exclude, include, only]
+          description: "`set` だけ。選べる値（例: `player.outOfRange` は `exclude` と `include`）。"
+        rows:
+          enum: [maps, charts]
+          description: 任意。`db` の絞り込みが、マップの属性か譜面の属性か（契約2 の「絞り込みの項目」の表の `rows`）。
+        min:
+          type: number
+          description: 任意。`range` の、DB の中の最小値。
+        max:
+          type: number
+          description: 任意。`range` の、DB の中の最大値。
+        unit:
+          enum: [seconds, days]
+          description: 任意。`range` の値の単位。MOD は単位を付けて見せ、値はこの単位のまま送る。`db` の項目の単位は契約2 の「絞り込みの項目」の表で決まり、同じ id はどの DB でも同じ単位。単位は足すとき（この契約のマイナー版）だけ増え、意味は変えない。
+        choices:
+          type: array
+          items:
+            type: string
+          description: 任意。`values` の、選べる値（DB を作るときに数えた、DB にある値。多すぎるとき（作者など）は省く）。
     Preset:
       type: object
       required: [id, label, inputs]
@@ -587,6 +713,29 @@ components:
                   `invalid_event`: `type` は正しいが、その `type` の形に合わない（スコアの形が違う play など）。推薦には使わない。
                 examples: [unsupported_type, invalid_event]
           description: 履歴に入れなかった event の位置と理由。
+    ChartsRequest:
+      type: object
+      required: [hashes]
+      properties:
+        hashes:
+          description: マップの版の hash（40 桁の 16 進）。重ならないこと。1 回 500 件まで（MOD の不具合で巨大な要求が出ても OctantCompass を止めないため。2026-11-27）
+          type: array
+          minItems: 1
+          maxItems: 500
+          uniqueItems: true
+          items:
+            type: string
+            pattern: "^[0-9a-fA-F]{40}$"
+    ChartsResponse:
+      $ref: "schemas/engine-runtime/charts.output.schema.json"
+    CountRequest:
+      type: object
+      required: [filters]
+      properties:
+        filters:
+          $ref: "schemas/engine-runtime/params.schema.json#/properties/filters"
+    CountResponse:
+      $ref: "schemas/engine-runtime/count.output.schema.json"
     ProfileRequest:
       type: object
       properties:

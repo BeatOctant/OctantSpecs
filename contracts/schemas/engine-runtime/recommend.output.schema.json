@@ -9,6 +9,8 @@
     "aims",
     "replaced",
     "ignoredWeights",
+    "ignoredFilters",
+    "overriddenFilters",
     "unknownEvents",
     "items"
   ],
@@ -33,6 +35,20 @@
     },
     "ignoredWeights": {
       "description": "request の weights のうち、DB にないビューや役割だったか、履歴（起点があれば起点）から基準が作れなかったので無視した名前の一覧。なければ空の配列",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ignoredFilters": {
+      "description": "params.filters のうち、使える絞り込みの一覧にない id か、形や modes の合わない値だったので無視した id の一覧。なければ空の配列（2026-11-14）",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "overriddenFilters": {
+      "description": "params.filters のうち、手札の値（request の handFilters）に置き換えた id の一覧。なければ空の配列。呼ぶ側はこれで「この手札では使わなかった設定」を見せられる（見せるかは呼ぶ側が決める。2026-11-14）",
       "type": "array",
       "items": {
         "type": "string"

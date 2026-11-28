@@ -43,7 +43,7 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 | --- | --- |
 | [OctantPath](https://github.com/BeatOctant/OctantPath/releases)（`OctantPath.dll`） | Beat Saber の MOD。ゲームの中で推薦を出し、曲を取ってきて入れ替える |
 | [OctantCompass](https://github.com/BeatOctant/OctantCompass/releases) | ゲームの外で動く推薦のサーバー。DB を読み、OctantPath に推薦を返す |
-| [DB](https://github.com/BeatOctant/OctantDB/releases) | 推薦に使うデータ。音と譜面から計算した数値で、音や譜面そのものは入っていない。OctantCompass の窓から取るので、手で取らなくてよい |
+| [DB](https://github.com/BeatOctant/OctantDB/releases) | 推薦に使うデータ。音と譜面から計算した数値で、音や譜面そのものは入っていない。OctantCompass のウインドウから取るので、手で取らなくてよい |
 | [OctantPath Desktop](https://github.com/BeatOctant/OctantPath/releases) | ゲームを起動せずに、PC の画面で推薦を見て曲を選ぶ道具。なくても使える |
 
 ## 入れ方
@@ -52,7 +52,7 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
 2. OctantCompass を起動します。Linux では Linux 向けのものを Proton を通さずに動かします（`chmod +x` が要ります。端末からは `./octantcompass-… gui`）。
 3. OctantCompass の「詳細設定」→「索引から取り込む」で「確かめる」を押し、取るものと大きさが出たら「取り込む」を押します。新しい DB が出たら、同じ操作で取り直します。
    - ネットにつながない PC では、[OctantDB の Release](https://github.com/BeatOctant/OctantDB/releases) の DB のファイル（`<版>.full.tar`）を別に取り、「ファイルから取り込む」で選ぶかパスを入れて「取り込む」を押します。取り込んだあとは、元のファイルを消してかまいません。
-4. 窓の右上が「準備完了」になれば使えます。しばらく使わないと「休止中」になりますが、要求が来るとまた読み込むので、そのまま使えます。
+4. ウインドウの右上が「準備完了」になれば使えます。しばらく使わないと「休止中」になりますが、要求が来るとまた読み込むので、そのまま使えます。
 
    ![OctantCompass の「状態」。準備完了で、DB の版とつないだ OctantPath が並ぶ](images/compass-status.png)
 5. ペアリングします（最初の 1 回。同じ PC でも要ります）。
@@ -60,13 +60,18 @@ BeatOctant は、Beat Saber で次に遊ぶ曲を、あなたのプレイの記�
    2. Beat Saber の左のメニューの「OctantPath」→「OctantCompass との接続」で合言葉を入れ、「ペアリング」を押します。同じ PC なら、つなぐ先は空のままにします。
    3. 「接続済」と出ればつながっています。
 
-OctantCompass は、ゲームより先に起動しておきます。「詳細設定」の「ログイン時に起動する」で自動にできます。Windows では、ログインしたときに窓を最小化で開きます（タスクバーで動いているのが分かります。窓を閉じても裏で動き続けます）。
+OctantCompass は、ゲームより先に起動しておきます。「詳細設定」の「ログイン時に起動する」で自動にできます。Windows では、ログインしたときにウインドウを最小化で開きます（タスクバーで動いているのが分かります。ウインドウを閉じても裏で動き続けます）。
+
+ゲームと一緒に起動したいときは（OctantCompass v0.5.0 から）、上の DB の取り込みとペアリングをウインドウで済ませてから、Steam や BSManager などの Beat Saber の起動オプションに次のように書きます（Steam では「プロパティ」→「起動オプション」）。ゲームを起動すると OctantCompass がウインドウなしで起動し、ゲームを終えると止まります（ログイン時やウインドウから前に起動していたものは止めません）。`taskset` などほかのコマンドとも前後につなげられます。起動オプションは、ゲームを起動したツールのものが使われます。Linux（Proton）では確かめました。Windows ではまだ確かめていません。
+
+- Linux: `/path/to/octantcompass launch %command%`
+- Windows: `"C:\path\to\octantcompass.exe" launch %command%`
 
 OctantPath Desktop も、「設定」のタブで同じように合言葉を入れてつなぎます。Desktop は、ゲームとは別の環境としてつながります。
 
 ### 更新するとき
 
-新しい版が出ると、OctantCompass の窓の上にリンクが出ます。OctantCompass を置き換えるときは、前の版の窓で「停止」を押してから実行ファイルを置き換えます。止めずに置き換えると前の版が動き続け、窓の左上の版が前のままになります。DB の形式が変わったときは、「索引から取り込む」で取り直します。OctantPath は `Plugins/OctantPath.dll` を置き換えます。
+新しい版が出ると、OctantCompass のウインドウの上にリンクが出ます。OctantCompass を置き換えるときは、前の版のウインドウで「停止」を押してから実行ファイルを置き換えます。止めずに置き換えると前の版が動き続け、ウインドウの左上の版が前のままになります。DB の形式が変わったときは、「索引から取り込む」で取り直します。OctantPath は `Plugins/OctantPath.dll` を置き換えます。
 
 ## 使い方
 
@@ -109,13 +114,13 @@ OctantPath が取った曲は、お試しとして `UserData/OctantPath/Levels` 
 - **BeatSaver**: 曲の情報、カバー、試聴、マップの zip。OctantPath と OctantPath Desktop が、あなたが選んだ曲や、推薦に出た曲の分だけ取ります。間隔を空けて取り、BeatSaver に負担をかけないようにしています。
 - **GitHub**: OctantPath Desktop が初回に、譜面のプレビューに使う ArcViewer（GPLv3、約 80 MB）を、決めた版だけ取ります。
 - **GitHub**: OctantCompass が、「索引から取り込む」を押したときに、DB を OctantDB の Release から取ります。
-- **GitHub**: OctantCompass が、窓を開いたときと `serve` の起動のときに 1 回、そのあと動いている間は 1 日に 1 回、新しい版が出たかを GitHub の API で確かめます。届くのは IP と、OctantCompass の版を含む User-Agent だけで、取りも入れもしません。「詳細設定」の「新しい版の確認」を空にすれば確かめません。
+- **GitHub**: OctantCompass が、ウインドウを開いたときと `serve` の起動のときに 1 回、そのあと動いている間は 1 日に 1 回、新しい版が出たかを GitHub の API で確かめます。届くのは IP と、OctantCompass の版を含む User-Agent だけで、取りも入れもしません。「詳細設定」の「新しい版の確認」を空にすれば確かめません。
 
 ### OctantPath と OctantCompass の間の通信
 
 プレイの記録は、推薦を手元で計算するために、ペアリングした OctantCompass に渡します。OctantCompass は、既定では `127.0.0.1` のポート 23287 で待ち受け、同じ PC の中からしかつなげません。同じ PC なら通信は `127.0.0.1` の中で済みます。ペアリングで別の PC の OctantCompass をつなぐ先にすると、記録はその PC へ LAN で渡ります。この通信は暗号化しない HTTP です。
 
-OctantCompass は、推薦と記録の受け渡しをペアリングした OctantPath とだけ行います（状態の確認とペアリングの受け付けには、届く端末なら答えます）。窓の操作は同じ PC からだけ受け付けます。OctantCompass が自分から外へつなぐのは、上の GitHub の 2 つ（DB の取得と新しい版の確認）だけです。
+OctantCompass は、推薦と記録の受け渡しをペアリングした OctantPath とだけ行います（状態の確認とペアリングの受け付けには、届く端末なら答えます）。ウインドウの操作は同じ PC からだけ受け付けます。OctantCompass が自分から外へつなぐのは、上の GitHub の 2 つ（DB の取得と新しい版の確認）だけです。
 
 OctantPath Desktop の画面は、Desktop が `127.0.0.1` で出すページで、ほかの端末からは開けません。
 
@@ -136,8 +141,8 @@ CC BY-NC-SA 4.0 です。非営利で、同じ条件でなら共有できます�
 
 | 出ること | 確かめること |
 | --- | --- |
-| 「OctantCompass につながりません」 | OctantCompass が動いているか（窓が開くか）。ゲームを起動する前に OctantCompass を起動しておく |
-| 「ペアリングが必要です」「ペアリングを断られました」 | OctantCompass の窓で合言葉を出し直して入れる（5 分で無効、5 回間違えると無効） |
+| 「OctantCompass につながりません」 | OctantCompass が動いているか（ウインドウが開くか）。ゲームを起動する前に OctantCompass を起動しておく |
+| 「ペアリングが必要です」「ペアリングを断られました」 | OctantCompass のウインドウで合言葉を出し直して入れる（5 分で無効、5 回間違えると無効） |
 | 「準備中」 | OctantCompass が DB を読み込んでいる。少し待つ |
 | 「推薦は使えません」 | OctantCompass の「状態」の理由を見る。DB のファイルを取り込み直す |
 | 「版が合いません」 | OctantPath と OctantCompass を、どちらも最新の版にそろえる |
@@ -147,13 +152,13 @@ CC BY-NC-SA 4.0 です。非営利で、同じ条件でなら共有できます�
 
 - 何をしたら、何が起きたか（スクリーンショットがあると助かります）
 - ゲームのフォルダの `Logs/_latest.log`。OctantPath のログは、ゲーム全体のログの中に `OctantPath` と付いた行で入っています。前に起動したときのものは、同じフォルダに日時の名前の `.log.gz` で残っています
-- OctantCompass の「状態」とログ（窓からコピー）
+- OctantCompass の「状態」とログ（ウインドウからコピー）
 - 推薦の感想を送るときは、OctantPath の設定の「推薦のまとめを書き出す」で書いたファイル（`UserData/OctantPath/summaries/`）。中身は種類ごとの数と最近の推薦で、プレイの記録の一部です。送るかは任意です
 
 ## やめるとき
 
 - **OctantPath**: `Plugins/OctantPath.dll` を消します。記録を残したくなければ、`UserData/OctantPath` と `Playlists/OctantPath` も消します。OctantPath が取った曲は `UserData/OctantPath/Levels` にあります。
-- **OctantCompass**: 「ログイン時に起動する」を入れていたら、先に窓で切ります。「停止」で止めてから、実行ファイルを消します。データは、Windows は `%LOCALAPPDATA%\OctantCompass` に、Linux は `~/.config/OctantCompass`、`~/.local/state/OctantCompass`、`~/.local/share/OctantCompass` にあります。
+- **OctantCompass**: 「ログイン時に起動する」を入れていたら、先にウインドウで切ります。「停止」で止めてから、実行ファイルを消します。データは、Windows は `%LOCALAPPDATA%\OctantCompass` に、Linux は `~/.config/OctantCompass`、`~/.local/state/OctantCompass`、`~/.local/share/OctantCompass` にあります。
 - **OctantPath Desktop**: 実行ファイルを消します。データは、Windows は `%LOCALAPPDATA%\OctantPath\Desktop` に、Linux は `~/.config/OctantPath/Desktop`、`~/.local/state/OctantPath/Desktop`、`~/.local/share/OctantPath/Desktop`、`~/.cache/OctantPath/Desktop` にあります。使っている場所は Desktop の「設定」のタブに出ます。
 - **DB**: OctantCompass のデータ（上の場所の `dbs`）にあります。OctantCompass のデータと一緒に消えます。
 

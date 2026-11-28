@@ -49,6 +49,7 @@ python3 src/octantharvest/crawl/beatsaver_catalogue_capture.py capture --output 
 - `base_created`: `sort=CREATED` で、取得を始めた時刻より前に作られた全マップをたどる。差分では、この代わりに `--base` の取得のカタログから始める
 - `delta_updated`: 取得中（差分では、起点の取得の `snapshotCutoff` の 1 時間前から）に更新・新規作成されたマップを足す
 - `delta_deleted`: `delta_updated` の終わりまでに削除されたマップを除く
+- `collaborators`: `/maps/latest` は共作者を返さないので、`base_created` と `delta_updated` で見たマップ（差分では `delta_updated` で見たもの）から `delta_deleted` のものを除き、`/maps/ids` で 50 件ずつ引いて `collaborators` だけをカタログに当てる。共作者のいないマップの応答には `collaborators` がなく、カタログにも足さない。差分で更新のなかったマップは、起点のカタログの記録のまま
 - `votes`: `GET /vote` で、取得を始めた時刻（差分では起点の取得を始めた時刻）の 1 時間前から投票のあったマップの upvote・downvote・score を直す。投票では `updatedAt` が動かないため
 
 `createdAt` を軸にするのは、長い取得の間にマップが更新されても、ページの位置がずれて取りこぼさないためです。API のカーソルには時刻が同じときの順番がありません。`delta_updated` と `delta_deleted` は、100 件ちょうどのページのあと、その末尾の時刻の 1 マイクロ秒前から取り直すので、時刻の同じマップを取りこぼしません（同じ時刻のマップが 1 ページ 100 件を埋めるときは、その時刻の後へ進み、`manifest.json` に警告を残します）。`base_created` では、100 件ちょうどのページの末尾で時刻が重なったときに警告を残します。差分の取得は起点の取得のカタログを読むので、`build` で作り直すには起点の取得が残っている必要があります。途中で止めた取得は、始めたときのやり方（全体か、どの起点からの差分か）のまま再開します。

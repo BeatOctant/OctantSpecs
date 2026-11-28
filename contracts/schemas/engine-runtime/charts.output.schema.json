@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BeatOctant/OctantSpecs/contracts/schemas/engine-runtime/charts.output.schema.json",
+  "title": "契約1（OctantCompass・OctantHarvest → OctantVector） charts の戻り値",
+  "description": "渡した hash ごとの、DB にあるマップと譜面の値（2026-11-27）。値は DB の列をそのまま返し、丸めたり閾値で落としたりしない。表示のためのもので、呼ぶ側は並べ替えや推薦の判断に使わない（憲法の原則 6）。旧版の hash を現行版の値で代用しない（遊んだのはその版なので）。呼ぶ側は知らない項目を無視する。",
+  "type": "object",
+  "required": ["dbVersion", "maps", "unknown"],
+  "properties": {
+    "dbVersion": {
+      "description": "使った dbVersion。値は DB を替えると変わり得るので、呼ぶ側はこれごとに覚える",
+      "type": "string"
+    },
+    "maps": {
+      "description": "DB にあった hash ごとのマップ。順は渡した順",
+      "type": "array",
+      "items": { "$ref": "#/$defs/map" }
+    },
+    "unknown": {
+      "description": "DB になかった hash（小文字）。旧版として superseded にあるだけの hash もここに入る。なければ空の配列",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "map": {
+      "type": "object",
+      "required": ["hash", "charts"],
+      "properties": {
+        "hash": {
+          "description": "マップの版の hash（小文字）",
+          "type": "string"
+        },
+        "mappers": {
+          "description": "譜面の作者の BeatSaver のアカウント ID（beatsaver:<id>。投稿者と、カタログにあれば共作者）。契約2 の maps.parquet の mapper_ids。列のない DB では省く。名前は DB にないので返さない",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "charts": {
+          "description": "そのマップの譜面ごとの値",
+          "type": "array",
+          "items": { "$ref": "#/$defs/chart" }
+        }
+      }
+    },
+    "chart": {
+      "description": "契約2 の charts.parquet の 1 行。DB にない列の項目は省く。値のない列は null",
+      "type": "object",
+      "required": ["characteristic", "difficulty"],
+      "properties": {
+        "characteristic": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "playStyle": {
+          "description": "charts.parquet の play_style",
+          "type": ["string", "null"]
+        },
+        "nps": {
+          "description": "charts.parquet の nps（譜面のファイルから測った値。色ノーツのない譜面は null）",
+          "type": ["number", "null"]
+        },
+        "npsPeak": {
+          "description": "charts.parquet の nps_peak（2 秒の窓の密度の 95 百分位）",
+          "type": ["number", "null"]
+        },
+        "njs": {
+          "description": "charts.parquet の BeatSaver に書かれた NJS",
+          "type": ["number", "null"]
+        },
+        "njsPlay": {
+          "description": "charts.parquet の njs_play（譜面のファイルから測った、遊ぶときの NJS）",
+          "type": ["number", "null"]
+        },
+        "jd": {
+          "description": "charts.parquet の jd（ジャンプ距離、m）",
+          "type": ["number", "null"]
+        },
+        "reactionS": {
+          "description": "charts.parquet の reaction_s（反応時間、秒）",
+          "type": ["number", "null"]
+        },
+        "mods": {
+          "description": "charts.parquet の mods（譜面が使う mod の名前）",
+          "type": ["array", "null"],
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

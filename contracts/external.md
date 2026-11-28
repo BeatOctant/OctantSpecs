@@ -19,15 +19,16 @@
   - 配布 DB（事実と計算した数値の表）を配ることは、運営への問い合わせ（配るのは数値だけ、削除されたマップは消す、と伝えた）への返事「It's an open API」（2026-10-17）を了承とみなした（2026-10-17）
   - そのため、`/maps/ids` と `/maps/hash`（1 回に 50 件まで）でまとめて問い合わせ、キーから 1 件を引くとき（OctantPath Desktop の起点の検索。OctantPath #31）だけ `/maps/id/{key}` を使い、API へのリクエストは直列にして間隔を空ける
   - マップの zip の取得（CDN）は、同時数と 1 秒あたりの開始数に上限を設ければ並べてよく、上限は取る部品の設定で決める（2026-10-06 決定）
-  - 429 には間隔を延ばして再試行し、どの部品か分かる User-Agent（OctantPath か OctantHarvest）を付ける
+  - 429 には間隔を延ばして再試行し（`Retry-After` があればそれより早く送らない。OctantPath は上限を超える指定なら待たずに失敗にする）、どの部品か分かる User-Agent（OctantPath か OctantHarvest）を付ける
   - zip・カバー・試聴は https の beatsaver.com とその下からだけ取り、転送の先も確かめる
   - Desktop の中継（`/api/cdn`）は、1 つの応答の大きさ・同時数・待ち時間に上限を設ける（設定 `cdnMaxMegabytes`・`cdnConcurrency`・`cdnTimeoutSeconds`。OctantPath #32）
   - Quest 版の PC のプロキシ（OctantPathAndroid の `proxy/`）も、同じく API を直列にして間隔を空け、CDN は同時数と開始数に上限を設け、1 つの応答の大きさと待ち時間に上限を設け、User-Agent は OctantPath（Quest proxy）にする
   - 中継するのは https の beatsaver.com とその下だけで、応答は解釈しない（照会・取得の判断と hash の照合は Quest の MOD がする）
   - ミラーを持つ用途（OctantHarvest のクロール）は、API の説明が勧める `wss://ws.beatsaver.com/maps` の更新通知を使わず、前回の完了した取得を起点に `/maps/latest?sort=UPDATED` と `/maps/deleted` で変わった分だけを取り、投票の変化は `GET /vote?since=` 1 回で直す
+  - `/maps/latest` は共作者（`collaborators`）を返さない（合作のマップ 5547d・55182 で、`sort=UPDATED` と `sort=CREATED` のどちらも。`/maps/id`・`/maps/ids`・`/search/text` は返す。2026-11-27 確認）。そのため OctantHarvest のクロールは、たどって見たマップ（差分では更新のあったマップ）から削除されたものを除き、`/maps/ids` で 50 件ずつ引き直して `collaborators` だけを取る。ほかの API と同じく直列で間隔を空ける（2026-11-27 決定）
   - 全体をたどるのは、完了した取得がないとき、最後の全体の取得から `crawl.fullWalkDays` 日たったとき、`crawl --full` のときだけ（2026-10-14、OctantHarvest #33。この形のままにする: 2026-10-16）
-  - 負荷の見積もり（推測。実測していない）: 全体の取得は約 1,450 回（約 14.5 万マップ、1 ページ 100 件、間隔 1 秒以上で 25 分以上）、差分の日は 10 回前後で、`fullWalkDays` が 30 日ならならして 1 日 60 回前後
-  - 差分では次の全体の取得まで直らないものがある（推測: `updatedAt` の動かない ranked・qualified などの変化、削除せず非公開にしたマップ、1 ページ 100 件が同じ時刻のときの残り）
+  - 負荷の見積もり（推測。実測していない）: 全体の取得は約 1,450 回（約 14.5 万マップ、1 ページ 100 件、間隔 1 秒以上で 25 分以上）に共作者の引き直しの約 2,940 回（50 件ずつ。50 分以上）が足される。差分の日は、10 回前後に更新のあったマップの数の 50 分の 1（1,200 件なら 24 回）が足され、`fullWalkDays` が 30 日ならならして 1 日 160 回前後
+  - 差分では次の全体の取得まで直らないものがある（推測: `updatedAt` の動かない ranked・qualified などの変化、削除せず非公開にしたマップ、1 ページ 100 件が同じ時刻のときの残り、`updatedAt` が動かない共作者の変化）
 
 ### 導入前のプレイの記録
 
