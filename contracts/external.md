@@ -28,7 +28,7 @@
   - `/maps/latest` は共作者（`collaborators`）を返さない（合作のマップ 5547d・55182 で、`sort=UPDATED` と `sort=CREATED` のどちらも。`/maps/id`・`/maps/ids`・`/search/text` は返す。2026-11-27 確認）。そのため OctantHarvest のクロールは、たどって見たマップ（差分では更新のあったマップ）から削除されたものを除き、`/maps/ids` で 50 件ずつ引き直して `collaborators` だけを取る。ほかの API と同じく直列で間隔を空ける（2026-11-27 決定）
   - 全体をたどるのは、完了した取得がないとき、最後の全体の取得から `crawl.fullWalkDays` 日たったとき、`crawl --full` のときだけ（2026-10-14、OctantHarvest #33。この形のままにする: 2026-10-16）
   - 負荷の見積もり（推測。実測していない）: 全体の取得は約 1,450 回（約 14.5 万マップ、1 ページ 100 件、間隔 1 秒以上で 25 分以上）に共作者の引き直しの約 2,940 回（50 件ずつ。50 分以上）が足される。差分の日は、10 回前後に更新のあったマップの数の 50 分の 1（1,200 件なら 24 回）が足され、`fullWalkDays` が 30 日ならならして 1 日 160 回前後
-  - 差分では次の全体の取得まで直らないものがある（推測: `updatedAt` の動かない ranked・qualified などの変化、削除せず非公開にしたマップ、1 ページ 100 件が同じ時刻のときの残り、`updatedAt` が動かない共作者の変化）
+  - 差分では次の全体の取得まで直らないものがある（`updatedAt` の動かない ranked・qualified と星の変化（2026-11-16 にカタログどうしを比べて確かめた: 全体の取得どうしで旗の変わったマップ 10 のうち `updatedAt` が動いたのは 2）、推測: 削除せず非公開にしたマップ、1 ページ 100 件が同じ時刻のときの残り、`updatedAt` が動かない共作者の変化）
 
 ### 導入前のプレイの記録
 
@@ -58,6 +58,7 @@
   - ListenBrainz の API は 1 秒に 1 回までで、連絡先の入った User-Agent が要る（[API の説明](https://listenbrainz.readthedocs.io/en/latest/users/api/index.html)、2026-10-11 確認）
   - MusicBrainz の API も IP ごとに平均 1 秒に 1 回までで、超えると 503 になる（[速度の上限](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting)、2026-10-11 確認）
   - 上限はサービスごとなので、2 つは並べて同時に引いてよい
+  - MusicBrainz は混んでいるときも 503 を返す（`Retry-After` が 1 秒など短いことがある）。429・5xx・切れた接続は拒否ではないので、回数の上限なしで返答が出るまで再試行する。待ち時間はそのサービスで続けて失敗した数で倍にし（上限 5 分）、`Retry-After` より早く送らない。答えが返れば元に戻す。404 は「なし」、ほかの 4xx（403 など）は拒否としてすぐに止める。再試行でも 1 秒に 1 回の間隔は守る（OctantHarvest #110）
   - MusicBrainz の中核データは CC0（[データのライセンス](https://musicbrainz.org/doc/About/Data_License)、2026-10-11 確認）
   - ListenBrainz の似たアーティストのデータは CC0（2026-10-17 確認。商用の利用には寄付を求めている。[decisions.md](../decisions.md#近いアーティスト)）
 

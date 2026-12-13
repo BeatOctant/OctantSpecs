@@ -82,7 +82,7 @@ When a new version is out, the OctantCompass window shows a link at the top. To 
 
   ![The panel above song select: icons on the top row, shortcuts below](images/path-panel.png)
 
-  When you finish a song, the results screen shows the next candidates (Up next).
+  When you finish a song, the results screen shows the next candidates (Up next). Tap the title for different songs, and use < and > beside it to change the mix type. The funnel icon on the right turns the song select filters on or off for Up next (blue with a dot means on).
 
   ![Up next on the results screen](images/path-up-next.png)
 - **Your play history feeds the recommendations**: clears, fails, favorites and upvotes are used. With little history at first, recommendations are rough. More history is meant to give better fits, but this has not been well checked.

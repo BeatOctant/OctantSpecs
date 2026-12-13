@@ -2,7 +2,7 @@
 
 > 固さ: 後から記録する層（[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）。公開（リリース）の前は実装が先で、この文書と OpenAPI を後から合わせます。
 
-版 3.1 · 境界: OctantPath（MOD）↔ OctantCompass · 実装する側: OctantPath と OctantCompass · 形の正本: [mod-api.openapi.yaml](mod-api.openapi.yaml) · 例: [examples/mod-api/](examples/mod-api/)
+版 4.0 · 境界: OctantPath（MOD）↔ OctantCompass · 実装する側: OctantPath と OctantCompass · 形の正本: [mod-api.openapi.yaml](mod-api.openapi.yaml) · 例: [examples/mod-api/](examples/mod-api/)
 
 項目の形と意味はスキーマにだけ書き、この文書は項目をまたぐ振る舞いだけを書きます（[契約の決まり](README.md)）。
 
@@ -99,3 +99,5 @@ MOD と OctantCompass は互いの版を知っているので、どちらを上�
 | 3.0 | 2026-11-14 | `/v1/presets` の応答に、使える絞り込みの一覧 `filters`（`Filter`）を足した。MOD は選んだ値を `params.filters` で送る（契約1 の 2.0）。`params` の `includeKnown` と `ceiling` を消し、遊んだマップと難しさの上限は `filters` の `player.known`・`filters` の `player.outOfRange` になった。応答に `ignoredFilters` と `overriddenFilters`（手札の値に置き換えた設定）を足した。消した項目は知らない項目として黙って無視され、古い MOD では遊んだマップや範囲の外の譜面が知らせなく出るので、メジャー版を上げて 426 で止める |
 | 3.0 | 2026-11-17 | `Filter` の値の形 `values` に `{"sameAsSeed": true}`（起点の譜面の値をすべて持つ）を足した（契約1 の 2.0 の追記）。足しただけで、MOD が今まで送る値の意味は変わらない |
 | 3.1 | 2026-11-27 | DB の値を返す `POST /v1/charts`（契約1 の 2.1 の `charts`）と、絞り込みに合う数を返す `POST /v1/count`（同じく `count`）を足した。足しただけなのでマイナー版を上げた。冒頭の版の表示が 2.0 のままだったのを直した |
+| 3.2 | 2026-12-06 | 推薦の要求に `gameSets`（`game` の絞り込みの集合、契約1 の 2.2）を、`Filter` の元に `game` を足した。足しただけなのでマイナー版を上げた。古い OctantCompass は `gameSets` を落とすが、そのときは `ignoredFilters` に入るだけで推薦は止まらない |
+| 4.0 | 2026-12-10 | `Filter` の `values` の値を、比べ方（`any`・`all`・`none`）をキーにし、値を文字列のリストか `"seed"` にした形に替えた（契約1 の 3.0）。`only` は `any`、`exclude` は `none`、`{"sameAsSeed": true}` は `{"all": "seed"}` に当たる。`values` の `Filter` に、使える比べ方 `ops` を足した。前の形の値は合わない値として黙って無視され、古い MOD では mod や作者の絞り込みが知らせなく効かなくなるので、メジャー版を上げて 426 で止める |

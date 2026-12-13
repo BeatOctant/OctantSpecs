@@ -2,7 +2,7 @@
 
 > 固さ: 後から記録する層（[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）。公開（リリース）の前は実装が先で、この文書とスキーマを後から合わせます。
 
-版 2.1 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
+版 3.0 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
 
 項目の形と意味はスキーマにだけ書き、この文書は項目をまたぐ振る舞いだけを書きます（[契約の決まり](README.md)）。関数の名前と引数の並びは、この文書の表が正本です。
 
@@ -127,12 +127,13 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 | --- | --- | --- | --- | --- |
 | `db`（マップと譜面の属性） | ランク、星、作者、長さ、公開日、NPS | 配布 DB の `maps.parquet`・`charts.parquet` の列（[契約2（DB 生成 ↔ 推薦コア）](vector-db.md)） | DB のマニフェストの `filters`（その DB が出す項目）。意味・列・型・単位・表示名は[契約2 の絞り込みの項目](vector-db.md#絞り込みの項目)の表 | 契約2 の表と OctantVector の項目の表に行を足し、DB に列を入れる。OctantVector は型ごとの汎用の処理で絞り、項目ごとの絞り方のコードを持たない |
 | `player`（プレイヤーとの関係） | 遊んだマップ、目標、好意のマップ、削除・Downvote したマップ、最後に遊んでからの日数、実力の範囲の外 | 履歴と実力から毎回計算する | OctantVector のコード | OctantVector を変える |
-| ゲーム側の事実 | 導入済み、取得に失敗した | OctantPath | 要求の `exclude`（今までどおり。[憲法の原則 5](../constitution.md#5-octantpath-は-beat-saber-側とユーザー状態を担う)） | — |
+| `game`（ゲーム側の事実） | 持っているマップ | 呼ぶ側（OctantPath）が要求の `gameSets` で、id ごとにマップの hash の集合を渡す（[憲法の原則 5](../constitution.md#5-octantpath-は-beat-saber-側とユーザー状態を担う)） | OctantVector のコード | OctantVector を変え、呼ぶ側が集合を渡す |
+| 要求の `exclude` | 取得に失敗した、下見に出した、お試し中 | 呼ぶ側 | 一覧に出さない（利用者が選ぶ絞り込みではない） | — |
 
 - 同じ id はどの DB でも同じ意味・同じ単位です。値を解釈するのは OctantVector で、OctantPath は id ごとに値を保存し、単位を付けて見せるためです
 - `db` の項目の正しさ（表の id で、列があり型が合うこと）は DB を作るときに確かめ、合わなければ DB を作りません。`open_db` も、列の定義だけで（行は読まずに）確かめ直し、合わなければ `DBError` です（[契約2 の互換性のルール](vector-db.md#互換性のルール)）。そのため、開ける DB については、`presets(db)` と、開かずにマニフェストだけから読む `read_presets(path)` が同じ一覧を返します
-- `presets(db)` と `read_presets(path)` は、手札と一緒に、使える絞り込みの一覧（`filters`）を返します。`player` の項目に続けて、DB が出す `db` の項目を並べます。形は契約3（OctantPath ↔ OctantCompass）の OpenAPI の `Filter` です
-- 絞り込みの id は、元を接頭辞にします（DB が宣言するマップと譜面の属性は `db.length`、OctantVector が計算するプレイヤーとの関係は `player.known`）。id を見ただけで、どこが持つ絞り込みかが分かるためです。DB が宣言できるのは `db.` で始まる id だけで、ほかは DB を作るときに断ります。そのため、OctantVector があとで `player` の絞り込みを足しても、古い DB の宣言とぶつかりません
+- `presets(db)` と `read_presets(path)` は、手札と一緒に、使える絞り込みの一覧（`filters`）を返します。`player` の項目、`game` の項目に続けて、DB が出す `db` の項目を並べます。形は契約3（OctantPath ↔ OctantCompass）の OpenAPI の `Filter` です
+- 絞り込みの id は、元を接頭辞にします（DB が宣言するマップと譜面の属性は `db.length`、OctantVector が計算するプレイヤーとの関係は `player.known`、呼ぶ側が集合を渡すゲーム側の事実は `game.installed`）。id を見ただけで、どこが持つ絞り込みかが分かるためです。DB が宣言できるのは `db.` で始まる id だけで、ほかは DB を作るときに断ります。そのため、OctantVector があとで `player` の絞り込みを足しても、古い DB の宣言とぶつかりません
 
 ### 値の形
 
@@ -140,7 +141,14 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 
 - `set`: 集合を、一覧の `modes`（`"exclude"`: 外す、`"include"`: 気にしない、`"only"`: その集合だけ、のうちその絞り込みで選べるもの）のどれかで扱う
 - `range`: 数値を `{"min", "max"}`（どちらも任意、両端を含む）で絞る。`{}` は絞らない。`min` か `max` があれば、値のない行は外す。`min` が `max` より大きい値は合わない値
-- `values`: 文字列（か文字列のリスト）の列を `{"only": [...]}`（どれかを持つ行だけ）か `{"exclude": [...]}`（どれかを持つ行を外す）で絞る。値のない行は、`only` では外し、`exclude` では残す。`only` と `exclude` の両方を書いた値は合わない値。`{"sameAsSeed": true}` は起点の譜面の値をすべて持つ行だけ（ほかの値があってもよい。マップの項目なら起点のマップの値。起点に値がなければ絞らない。起点のない要求では使わず、`ignoredFilters` に id を入れる。`{"sameAsSeed": false}` と、`only`・`exclude` と組んだ値は合わない値。2026-11-17）。`{}` と `{"exclude": []}` は絞らない。`{"only": []}` は何も残さない（空の母集団）
+- `values`: 文字列（か文字列のリスト）の列を、比べ方をキーにしたオブジェクトで絞る。比べ方は一覧の `ops` にあるもの:
+  - `any`: 挙げた値のどれかを持つ行だけ。値のない行は外す。`{"any": []}` は何も残さない（空の母集団）
+  - `all`: 挙げた値をすべて持つ行だけ（ほかの値があってもよい）。値のない行は、挙げた値があれば外す。`{"all": []}` は絞らない
+  - `none`: 挙げた値のどれも持たない行だけ。値のない行は残す。`{"none": []}` は絞らない
+  - 比べ方の値は文字列のリストか `"seed"`。`"seed"` は起点の譜面の値（マップの項目なら起点のマップの値）を挙げたのと同じ。起点に値がなければ、その比べ方は絞らない。起点のない要求で `"seed"` を書いた値は使わず、`ignoredFilters` に id を入れる
+  - 1 つの値に比べ方を 2 つ以上書けば、すべてを満たす行だけを残す（例: `{"all": ["A", "B"], "none": ["C"]}`）。比べ方どうしの「どれか」は表さない
+  - `{}` は絞らない。一覧の `ops` にない比べ方を書いた値と、リストでも `"seed"` でもない値は合わない値
+  - 比べ方を足すときは、意味を変えずに名前を足し、一覧の `ops` に載せる（この契約のマイナー版）。呼ぶ側は `ops` にある比べ方だけを使う
 - `set` の `db` の列（真偽）で値のない行は、偽として扱う（集合に入らない）
 - 譜面の行は、その譜面の値で絞ります。マップの行（`rows: maps`）の絞り込みでは、外したマップの譜面をすべて外します
 
@@ -164,6 +172,18 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 - `player.known` と `player.goal` は重ならないので、`player.known: exclude` でも目標は母集団に残ります。目標を出すかは `player.goal` で決めます（これまでは挑戦の狙いでだけ戻していた）。難しすぎる目標は、実力のあるプレイスタイルでは難易度合わせで外れます
 - `player.deleted` と `player.downvoted` は、`player.known`・`player.goal` と重なり得ます。削除したマップをもう一度見たいときは、`player.deleted` に加えて、そのマップが入る `player.known` か `player.goal` も外さない値にします
 - 削除や Downvote から時間が経ったマップをどう扱うか（集合に残すか、薄れさせるか）は [open.md の L2](../open.md#l2-ユーザーが削除したマップを出にくくする強さ) にあります
+
+### `game` の絞り込み（OctantVector 0.18.0）
+
+ゲーム側の事実は OctantVector には分からないので、集合は呼ぶ側が要求の `gameSets`（`{id: [hash, ...]}`）で渡します。値の決め方（利用者の設定と手札の重ね方、`overriddenFilters`）はほかの元と同じです。
+
+| id | type | modes | 集合 |
+| --- | --- | --- | --- |
+| `game.installed` | `set` | `exclude`・`include`・`only` | 持っているマップ: 呼ぶ側が `gameSets["game.installed"]` で渡した hash。OctantPath では曲選択に入っているマップ（SongCore が読み込んだもの） |
+
+- 使う値が絞らない値でない `game` の id について、要求の `gameSets` にその id の集合がなければ、絞らずに `ignoredFilters` に id を入れます（利用者の値でも手札の値でも同じ。集合を渡せない呼ぶ側や、集合を落とす古い中継でも推薦は止めない）。空の配列は「持っているマップがない」という集合です
+- `gameSets` の、一覧にない id の集合は無視します。DB にない hash は飛ばします
+- 手札は、ほかの元と同じく `game` の id をつまみ `filters` に書けます。遊んだマップの中から選ぶ手札（「久しぶり」）は、`game.installed: include` を書いて、利用者が持っているマップを外していても候補が残るようにします
 
 ### 方法との組み合わせ
 
@@ -195,3 +215,5 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 | 2.0 | 2026-11-14 | [絞り込み](#絞り込み)を足した: `params.filters`、`presets(db)` と `read_presets(path)` の `filters` の一覧、DB の宣言による `db` の絞り込み、`player` の `player.known`・`player.liked`・`player.daysSincePlayed`・`player.outOfRange`、戻り値の `ignoredFilters`。`player` の `player.goal`・`player.deleted`・`player.downvoted`。どの絞り込みも既定は絞らない。手札のつまみ `filters`（手札 > 利用者の設定）、要求の `handFilters`、戻り値の `overriddenFilters`。`params` の `includeKnown`・`ceiling`（`player.outOfRange` に移した）・`revisitDays`（`player.liked` と `player.daysSincePlayed` に移した）を消したので、API の版を 2.0 にした（OctantVector 0.15.0） |
 | 2.0 | 2026-11-17 | `values` の値に `{"sameAsSeed": true}`（起点の譜面の値をすべて持つ行）を足した。足しただけで、今までの値の意味は変わらない（OctantVector 0.16.0） |
 | 2.1 | 2026-11-27 | hash ごとの DB の値を返す `charts` と、`db` の絞り込みに合う数を返す `count` を足した。どちらも画面のための専用の処理ではなく、DB の値を返すだけの汎用の関数。足しただけなので API の版を 2.1 にした |
+| 2.2 | 2026-12-06 | 絞り込みの元 `game`（ゲーム側の事実）と `game.installed`、要求の `gameSets` を足した。足しただけなので API の版を 2.2 にした（OctantVector 0.18.0） |
+| 3.0 | 2026-12-10 | `values` の値を、比べ方（`any`・`all`・`none`）をキーにし、値を文字列のリストか `"seed"` にした形に替えた。`only` は `any`、`exclude` は `none`、`{"sameAsSeed": true}` は `{"all": "seed"}` に当たる。`all` と、起点の値の「どれか」（`{"any": "seed"}`）が新しく表せる。1 つの値に比べ方を 2 つ以上書けば、すべてを満たす行を残す。一覧の `values` の項目に、使える比べ方 `ops` を足した。前の形は合わない値として無視されるので、API の版を 3.0 にした（OctantVector 0.19.0） |

@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: MOD ↔ OctantCompass API（契約3（OctantPath ↔ OctantCompass））
-  version: "3.1"
+  version: "4.0"
   description: |
     ゲーム内の MOD（OctantPath）とゲーム外の推薦サーバー（OctantCompass）の HTTP API。項目の形と意味はこのファイルと、ここから参照する schemas/ が正本。
     共通ルールと、操作をまたぐ振る舞いは contracts/mod-api.md にある。
@@ -517,6 +517,9 @@ components:
           $ref: "schemas/engine-runtime/recommend.request.schema.json#/properties/chartsPerMap"
         exclude:
           $ref: "schemas/engine-runtime/recommend.request.schema.json#/properties/exclude"
+        gameSets:
+          $ref: "schemas/engine-runtime/recommend.request.schema.json#/properties/gameSets"
+          description: 任意。`game` の絞り込みの集合（契約1 の `gameSets`）。MOD は、一覧にある `game` の id のうち自分が集合を作れるもの（`game.installed` は曲選択に入っているマップ）を送る。OctantCompass はそのまま契約1 に渡す。
         params:
           $ref: "#/components/schemas/Params"
     RecommendationResponse:
@@ -559,30 +562,37 @@ components:
             $ref: "#/components/schemas/Filter"
           description: |
             その DB と OctantVector で使える絞り込み（契約1（OctantCompass・OctantHarvest → OctantVector）の「絞り込み」、2026-11-14）。
-            並びは `player` の項目、続いて DB が出す `db` の項目。使える絞り込みがなければ空の配列。
+            並びは `player` の項目、`game` の項目、続いて DB が出す `db` の項目。使える絞り込みがなければ空の配列。
             MOD は、ユーザーが選んだ値を id ごとに設定に持ち、推薦の要求の `params.filters` で送る。一覧にない id は送らない（送っても無視され `ignoredFilters` に入る）。知らない `type` の絞り込みは出さない。
             どれを出すか・どこに出すかは MOD が決めてよい（推薦の設定、憲法の原則 5）。製品としての既定（遊んだマップ・削除したマップ・Downvote したマップを外すなど）は MOD の設定の既定値が持つ。手札が同じ id の値を持てば、その手札の推薦ではそちらが使われ、応答の `overriddenFilters` に入る。
     Filter:
       type: object
       required: [id, source, type, label]
-      if:
-        properties:
-          type:
-            const: set
-      then:
-        required: [modes]
+      allOf:
+        - if:
+            properties:
+              type:
+                const: set
+          then:
+            required: [modes]
+        - if:
+            properties:
+              type:
+                const: values
+          then:
+            required: [ops]
       properties:
         id:
           type: string
-          pattern: "^(db|player)\\.[A-Za-z0-9_]+$"
+          pattern: "^(db|player|game)\\.[A-Za-z0-9_]+$"
           description: 絞り込みの名前。`source` を接頭辞にする（`player.known`、`db.length`）。版をまたいで同じ意味のまま変えない。
         source:
-          enum: [db, player]
-          description: "`db` はマップと譜面の属性（配布 DB の列。意味は契約2 の「絞り込みの項目」の表）、`player` はプレイヤーとの関係（OctantVector が履歴から計算する）。"
+          enum: [db, player, game]
+          description: "`db` はマップと譜面の属性（配布 DB の列。意味は契約2 の「絞り込みの項目」の表）、`player` はプレイヤーとの関係（OctantVector が履歴から計算する）、`game` はゲーム側の事実（集合は MOD が要求の `gameSets` で渡す。渡せない `game` の項目は出さない）。"
         type:
           enum: [set, range, values]
           description: |
-            値の形。`set` は `modes` のどれか。`range` は `{"min", "max"}`（どちらも任意）。`values` は `{"only": [...]}`、`{"exclude": [...]}` か `{"sameAsSeed": true}`（起点の譜面の値をすべて持つ）。
+            値の形。`set` は `modes` のどれか。`range` は `{"min", "max"}`（どちらも任意）。`values` は比べ方をキーにしたオブジェクトで、比べ方は `ops` にあるもの（`{"any": [...]}` はどれかを持つ、`{"all": [...]}` はすべてを持つ、`{"none": [...]}` はどれも持たない）。比べ方の値は文字列のリストか `"seed"`（起点の譜面の値）。2 つ以上書けばすべてを満たすもの。振る舞いは契約1 の「絞り込み」。
         label:
           $ref: "#/components/schemas/LocalizedText"
           description: 表示名。短く。
@@ -594,6 +604,11 @@ components:
           items:
             enum: [exclude, include, only]
           description: "`set` だけ。選べる値（例: `player.outOfRange` は `exclude` と `include`）。"
+        ops:
+          type: array
+          items:
+            type: string
+          description: "`values` だけ。使える比べ方（`any`・`all`・`none` のうち）。比べ方はこの契約のマイナー版で増えることがあるので、MOD は知らない比べ方を無視し、知っていてここにある比べ方だけを使う。"
         rows:
           enum: [maps, charts]
           description: 任意。`db` の絞り込みが、マップの属性か譜面の属性か（契約2 の「絞り込みの項目」の表の `rows`）。

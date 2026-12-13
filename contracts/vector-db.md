@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `manifest.json` | 版、ビューの一覧（ビューごとのクレジットを含む）、DB 全体の利用条件とクレジット（`notice`）、各ファイルのハッシュ | — |
 | `maps.parquet` | 版単位のメタ情報（`hash`、アーティスト、マッパー、長さ、公開日、`mapper_ids`（譜面の作者の BeatSaver のアカウント ID `beatsaver:<id>` の list。投稿者と、カタログにあれば共作者。関係のビュー `beatsaver_mappers@1` の属するものと同じ値。2026-11-27）） | 1行 = 1版 |
-| `charts.parquet` | 譜面単位のメタ情報（`hash`、`characteristic`、`difficulty`、譜面のファイルから測った `nps`（色ノーツの数 / 最初から最後の色ノーツまでの秒。色ノーツがなければ空。BeatSaver の nps は使わない）、BeatSaver に書かれた NJS、Pass、Tech、`play_style`、譜面のファイルから測った `njs_play`（遊ぶときの NJS）・`jd`（ジャンプ距離 m）・`reaction_s`（反応時間 秒）・`nps_peak`（2 秒の窓の密度の 95 百分位。同じ時刻のノーツは同じ窓に数える）、`mods`（譜面が使う mod の名前の list。BeatSaver のカタログの難易度ごとの印から）） | 1行 = 1譜面 |
+| `charts.parquet` | 譜面単位のメタ情報（`hash`、`characteristic`、`difficulty`、譜面のファイルから測った `nps`（色ノーツの数 / 最初から最後の色ノーツまでの秒。色ノーツがなければ空。BeatSaver の nps は使わない）、BeatSaver に書かれた NJS、Pass、Tech、`play_style`、譜面のファイルから測った `njs_play`（遊ぶときの NJS）・`jd`（ジャンプ距離 m）・`reaction_s`（反応時間 秒）・`nps_peak`（2 秒の窓の密度の 95 百分位。同じ時刻のノーツは同じ窓に数える）、`mods`（譜面が使う mod の名前の list。BeatSaver のカタログの難易度ごとの印から）、`ranked`（譜面をランクにしているリーダーボードの名前の list。BeatSaver のカタログのマップの印と難易度ごとの星から）） | 1行 = 1譜面 |
 | `superseded.parquet` | 旧版の `hash` と、同じマップの現行版の `hash` の対応 | 1行 = 1旧版 |
 | `views/<id@version>.npy` | ビューのベクトル（校正で正規化した値。型はマニフェストのビューの `dtype` で、`float16` か、次元ごとの `scale` を掛けて使う `int8`） | そのビューがある行だけ |
 | `views/<id@version>.rows.npy` | そのビューがある行の番号（`maps` か `charts` の行） | — |
@@ -136,7 +136,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `db.length` | `maps` | `duration_s` | `range` | `seconds` | 曲の長さ（秒）。曲のファイルをデコードして測った長さ（`song_length`。サンプルを数えるだけなので、どれほど長い曲も測る。ヘッダーの長さより短くしか読めない曲は、読めた（鳴る）長さ）。測れないマップ（計算していない、デコードできない）は BeatSaver のカタログの `duration`。どちらも、0 以下か有限でない値（壊れたファイルなど）だけを空にし、存在し得る長さはどれほど長くてもそのまま入れる。等速で遊ぶ時間（Start から結果画面まで）にほぼ等しい: ゲームは最後のノーツではなく、音声の長さ − 0.2 秒でレベルを終える（2026-11-20 にゲームの DLL で確かめた。始まりと結果画面への切り替えの数秒は含まない） | Length / 長さ |
 | `db.mods` | `charts` | `mods` | `values` | ― | 譜面が使う mod。`Chroma`・`Noodle Extensions`・`Mapping Extensions`・`Vivify` のうち、BeatSaver のカタログの難易度ごとの印（`chroma`・`ne`・`me`・`vivify`）が真のもの。印のキーがないのは使わない扱い（BeatSaver は Vivify を使わない譜面でキー自体を返さない）。Cinema は動画を流すだけで譜面の作りによらないので入れない | Mods / mod |
-| `db.mapper` | `maps` | `mapper_ids` | `values` | ― | 譜面の作者の BeatSaver のアカウント ID（`beatsaver:<id>`）。投稿者と、カタログにあれば共作者。1 つのマップが 2 人以上を持つことがあり、`only` はそのどれかが合うマップを残す。人の数が多いので、マニフェストの `choices` は省く（推測: 数千人）。名前は DB に入れない（表示は MOD が BeatSaver の応答から取る）。「BeatOctant で出せる N のうち M」の N を[契約1 の `count`](engine-runtime.md#公開する関数)で数えるために足した（2026-11-27） | Mapper / 作者 |
+| `db.ranked` | `charts` | `ranked` | `values` | ― | 譜面をランクにしているリーダーボード。`ScoreSaber`・`BeatLeader` のうち、BeatSaver のカタログでマップの印（`ranked`・`blRanked`）が真で、その難易度に星（`stars`・`blStars`）があるもの。ランクのマップにもランクでない難易度（星がない）があるので譜面単位。qualified はまだランクが決まっていないので入れない。`any` はどれかでランクの譜面を、`all` は両方でランクの譜面を残す。ランクの変化の多くは BeatSaver の `updatedAt` を動かさないので、差分の取得では拾えず、カタログの全体の取得（OctantHarvest の `fullWalkDays`、既定 30 日）で入る（[外部依存](external.md)） | Ranked / ランク |
+| `db.mapper` | `maps` | `mapper_ids` | `values` | ― | 譜面の作者の BeatSaver のアカウント ID（`beatsaver:<id>`）。投稿者と、カタログにあれば共作者。1 つのマップが 2 人以上を持つことがあり、`any` はそのどれかが合うマップを、`all` は挙げた人がそろうマップを残す。人の数が多いので、マニフェストの `choices` は省く（推測: 数千人）。名前は DB に入れない（表示は MOD が BeatSaver の応答から取る）。「BeatOctant で出せる N のうち M」の N を[契約1 の `count`](engine-runtime.md#公開する関数)で数えるために足した（2026-11-27） | Mapper / 作者 |
 
 - 項目を足すときは、この表に行を足し（この契約のマイナー版）、OctantVector の項目の表にも足し、DB に列を入れます。OctantVector は型ごとの汎用の処理で絞り、項目ごとの絞り方のコードは持ちません
 - 項目の意味や単位は変えません。変えたいときは別の id にします（OctantPath に保存した値の意味が変わるため）
@@ -148,7 +149,7 @@
 - マイナー版が新しい場合、知らない項目や視点は無視して読む
 - 差分を当てるときは、知らない列（`maps.parquet`、`charts.parquet`）、マニフェストの欄、ビューごとの欄を落とさずに持ち越す。「前の全量 + 差分」が新しい全量と同じ中身になるため（[OctantVector 法 2.4](../octantvector/law.md)）。持ち越せないもの（行の単位を知らないビュー、知らないファイル、`superseded.parquet` の知らない列、前の全量にだけある知らない欄、前の全量と差分で違う知らない列）があれば、差分を当てずに `DBError` にし、呼び側はその版の全量を取る。当ててできた全量の `schemaVersion` は、自分の版と差分の版の新しい方にする
 - コアは、マニフェストの `dim` と `dtype`（`int8` なら `scale`）がファイルの中身と合わないビューを読まない（`DBError`）。知らない `dtype` も読まない
-- コアの `open_db` は、マニフェストの `filters` の項目について、表（`maps.parquet` か `charts.parquet`）にその列があり型が合うかを、ファイルの列の定義だけで確かめ（行は読まない）、合わなければ DB を開かない（`DBError`）。配布する DB は作るときに確かめ終えているべきなので、その安全網。知らない id の項目は、コアが知らない絞り込みとして一覧に出さず、ほかは使う。絞り込みでだけ読む列（今は `charts.parquet` の `mods`）は、なくても DB を開き、宣言していなければその絞り込みを一覧に出さないだけにする（宣言していて列がなければ `DBError`）。値を埋めるなどの移行はしない
+- コアの `open_db` は、マニフェストの `filters` の項目について、表（`maps.parquet` か `charts.parquet`）にその列があり型が合うかを、ファイルの列の定義だけで確かめ（行は読まない）、合わなければ DB を開かない（`DBError`）。配布する DB は作るときに確かめ終えているべきなので、その安全網。知らない id の項目は、コアが知らない絞り込みとして一覧に出さず、ほかは使う。絞り込みでだけ読む列（今は `charts.parquet` の `mods`・`ranked`）は、なくても DB を開き、宣言していなければその絞り込みを一覧に出さないだけにする（宣言していて列がなければ `DBError`）。値を埋めるなどの移行はしない
 - 類似度は、同じ `id@version` で同じ `calibrationId` のベクトル同士でだけ計算する。譜面のビューでは、さらに同じ `play_style` の譜面同士でだけ計算する。同じ役割（`role`）に複数のビューを並べられる
 
 ## 差分更新
@@ -190,3 +191,4 @@
 | 2.0 | 2026-11-17 | `charts.parquet` に `mods` を、絞り込みの項目に `db.mods` を足した。`release` は自分が書く項目をすべて `filters` に宣言する。Dev 版の形の変更なので版を上げない。`mods` は絞り込みでだけ読む列で、推薦側は列がなくても DB を開き（`db.mods` を宣言していなければ）その絞り込みを出さない。生成側は `mods` のない前の版から差分を作らない（次のリリースは全量）（OctantVector 0.16.0） |
 | 2.0 | 2026-11-20 | `maps.parquet` の長さ（`duration_s`）を、曲のファイルから測った長さ（`song_length@2`。4 時間を越える曲も測る）にし、測れないマップはカタログの値のままにした。0 以下と有限でない値は空にする。BeatSaver の値が曲と違うことがあり、0 秒のマップもあるため。列の形は変わらない（OctantVector 0.16.0） |
 | 2.0 | 2026-11-27 | `maps.parquet` に `mapper_ids` を、絞り込みの項目に `db.mapper` を足した。Dev 版の形の変更なので版を上げない。絞り込みでだけ読む列で、推薦側は列がなくても DB を開き（`db.mapper` を宣言していなければ）その絞り込みを出さない |
+| 2.0 | 2026-12-10 | `charts.parquet` に `ranked` を、絞り込みの項目に `db.ranked` を足した。Dev 版の形の変更なので版を上げない。絞り込みでだけ読む列で、推薦側は列がなくても DB を開き（`db.ranked` を宣言していなければ）その絞り込みを出さない。生成側は `ranked` のない前の版から差分を作らない（次のリリースは全量）（OctantVector 0.20.0） |

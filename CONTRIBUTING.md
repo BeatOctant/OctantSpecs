@@ -61,39 +61,35 @@ Organization BeatOctant の写しは、メンテナーが `python3 tools/mirror.
 
 ## Release の本文
 
-公開（Dev 版）は、部品ごとの版で出し、形を変えるときはその版の Release の本文に先に書きます（[decisions.md](decisions.md#全体と段階) の 2026-10-22）。写しに `v*` のタグを送ると、写しの CI が実行ファイルを付けた Release の下書きを作ります（OctantPath・OctantCompass・OctantPathAndroid）。下書きの本文は 1 行の決まり文だけなので、メンテナーが公開する前に、次の型で書き直します。
+部品ごとの版で出し、形を変えるときはその版の本文に先に書きます（[decisions.md](decisions.md#全体と段階) の 2026-10-22）。写しに `v*` のタグを送ると CI が下書きを作るので、メンテナーが次の型で本文を書き直して公開します。
 
-- 本文は英語で書きます。日本語を足すときは、同じ内容を下に続けます。
-- 「When you upgrade」は、変わらないものも「no」と書き、空けません。利用者は前の版から上げるときにここだけを読みます。
-- 「Pre-release」の印は付けません（探しにくくなるため。Dev 版であることは本文の先頭に書きます）。
-- 下書きに付いていないものは、公開する前に手で足します。OctantPath は MOD の DLL（ゲームの入った PC でビルドしたもの。`.pdb` は付けない）、OctantCompass は承認して署名した DB の全量の tar です。
+- 英語で、短く書きます。変化は大きいものだけを 1 行ずつ書き、細かい直しは「Bug fixes」の 1 行にまとめます
+- 「When you upgrade」は、変わらないものも空けずに書きます
+- 「Pre-release」の印は付けません
+- 付けたファイルの説明は書きません（名前で分かる）
+- OctantPath は、ゲームの入った PC でビルドした MOD の DLL を手で足します（`.pdb` は付けない）
 
 ````markdown
-**Dev build: unstable, and things may break between versions.** BeatOctant is an unofficial fan project for Beat Saber. BeatOctant is written mostly with AI coding agents (Anthropic's Claude). The maintainer decides what to build and reviews every change. It does not generate maps; it recommends existing maps from BeatSaver.
+**Dev build: unstable, and things may break between versions.**
 
 ## Works with
 
-- Beat Saber <版> (PC)  <!-- OctantPath の README の「入れ方」に書いたゲームの版。OctantPathAndroid: Beat Saber <版> (Quest) -->
-- The latest release of each other part: OctantPath <vX.Y.Z>, OctantCompass <vX.Y.Z>, DB <dbVersion>
+- Beat Saber <版> (PC), OctantPath <vX.Y.Z>, OctantCompass <vX.Y.Z>, DB <dbVersion>
+
+## Tested on
+
+- <OS>, Beat Saber <版> <Proton などの版>
 
 ## When you upgrade
 
-- Your OctantPath play records: kept  <!-- 形を変えるときは、どう作り直すかをここに書く -->
-- Settings: kept / reset needed
-- DB: no re-import needed / import the DB attached to <OctantCompass vX.Y.Z>
-- Pairing: no need to pair again / pair OctantPath with OctantCompass again
-- Anything else to do: none
+- Play records, settings and pairing: kept  <!-- 変わるときは、どうするかを書く -->
+- DB: no re-import needed
+- Also update: <ほかの部品 / none>
 
 ## Changes
 
-- <利用者に見える変化を先に、1 行ずつ>
+- <利用者に見える変化>
+- Bug fixes
 
-## Files
-
-- <ファイル名>: <何か、どの OS 向けか>
-- THIRD-PARTY-NOTICES: the software each executable bundles and their licences
-
-## Known issues and feedback
-
-Known issues are in GettingStarted ([English](https://github.com/BeatOctant/OctantSpecs/blob/main/GettingStarted_en.md) / [日本語](https://github.com/BeatOctant/OctantSpecs/blob/main/GettingStarted_ja.md)). Bug reports and ideas go to `#bug-reports` and `#feedback-ideas` on the [BeatOctant Discord server](https://discord.gg/gx6k3nKZBe).
+Known issues: [GettingStarted](https://github.com/BeatOctant/OctantSpecs/blob/main/GettingStarted_en.md) · Feedback: [Discord](https://discord.gg/gx6k3nKZBe)
 ````
