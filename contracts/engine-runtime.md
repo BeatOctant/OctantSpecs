@@ -2,7 +2,7 @@
 
 > 固さ: 後から記録する層（[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）。公開（リリース）の前は実装が先で、この文書とスキーマを後から合わせます。
 
-版 3.0 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
+版 3.1 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
 
 項目の形と意味はスキーマにだけ書き、この文書は項目をまたぐ振る舞いだけを書きます（[契約の決まり](README.md)）。関数の名前と引数の並びは、この文書の表が正本です。
 
@@ -166,7 +166,7 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 | `player.deleted` | `set` | `exclude`・`include`・`only` | 利用者が削除したマップ（`user_delete` の出来事があるマップ） |
 | `player.downvoted` | `set` | `exclude`・`include`・`only` | 最後の投票が Downvote のマップ（遊んだかどうかによらない） |
 | `player.daysSincePlayed` | `range` | — | マップを最後に遊んでからの日数（途中終了も数える。要求を受けた時刻の UTC の日付から数える）。単位は `days`。遊んだ記録（`play`）がなく、ほかの印（お気に入り・投票・導入前の記録）だけがあるマップは、いつ遊んだか分からないので、とても前に遊んだものとして数える（無限大。`min` だけの範囲には入り、`max` のある範囲には入らない。導入前に遊んだか、履歴が消えたマップ）。何の印もないマップは値を持たない |
-| `player.outOfRange` | `set` | `exclude`・`include` | 実力の範囲の外の譜面: `ceilingFeatures` のどれかで本人の上限を超えるか、`floorFeatures` のどれかで下限を下回る譜面。値のない譜面と、上限を決めるクリアが `ceilingMinClears` に足りないプレイスタイルの譜面は入らない |
+| `player.outOfRange` | `set` | `exclude`・`include` | 実力の範囲の外の譜面: `ceilingFeatures` のどれかで本人の上限（直近のクリアの `ceilingPercentile`。初見の失敗が `minFailsForCurve` 以上あれば、初見のクリアの見込みが `ceilingFirstTryChance` になる値。その値が初見の譜面の指標の範囲の外なら百分位のまま）を超えるか、`floorFeatures` のどれかで下限を下回る譜面。値のない譜面と、上限を決めるクリアが `ceilingMinClears` に足りないプレイスタイルの譜面は入らない |
 
 - どれも既定は絞らない値です（`set` は `include`、`range` は `{}`）
 - `player.known` と `player.goal` は重ならないので、`player.known: exclude` でも目標は母集団に残ります。目標を出すかは `player.goal` で決めます（これまでは挑戦の狙いでだけ戻していた）。難しすぎる目標は、実力のあるプレイスタイルでは難易度合わせで外れます
@@ -217,3 +217,4 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 | 2.1 | 2026-11-27 | hash ごとの DB の値を返す `charts` と、`db` の絞り込みに合う数を返す `count` を足した。どちらも画面のための専用の処理ではなく、DB の値を返すだけの汎用の関数。足しただけなので API の版を 2.1 にした |
 | 2.2 | 2026-12-06 | 絞り込みの元 `game`（ゲーム側の事実）と `game.installed`、要求の `gameSets` を足した。足しただけなので API の版を 2.2 にした（OctantVector 0.18.0） |
 | 3.0 | 2026-12-10 | `values` の値を、比べ方（`any`・`all`・`none`）をキーにし、値を文字列のリストか `"seed"` にした形に替えた。`only` は `any`、`exclude` は `none`、`{"sameAsSeed": true}` は `{"all": "seed"}` に当たる。`all` と、起点の値の「どれか」（`{"any": "seed"}`）が新しく表せる。1 つの値に比べ方を 2 つ以上書けば、すべてを満たす行を残す。一覧の `values` の項目に、使える比べ方 `ops` を足した。前の形は合わない値として無視されるので、API の版を 3.0 にした（OctantVector 0.19.0） |
+| 3.1 | 2026-12-11 | `params` に `ceilingFirstTryChance` を足した。初見の失敗が `minFailsForCurve` 以上あるプレイスタイルでは、`ceilingFeatures` の上限を、初見のクリアをその指標で当てはめた曲線がこの見込みを与える値にする（それまでは今までどおり `ceilingPercentile`）。足しただけなので API の版を 3.1 にした（OctantVector 0.21.0） |

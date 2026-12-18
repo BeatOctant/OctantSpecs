@@ -180,6 +180,13 @@
       "maximum": 100,
       "x-defaultIn": "OctantVector"
     },
+    "ceilingFirstTryChance": {
+      "description": "初見の失敗が minFailsForCurve 以上あるプレイスタイルで、上限にする初見のクリアの見込み。上限は、初見（記録で初めて遊んだ譜面の 1 回目。PlayerData にある譜面と、途中終了・修飾ありの 1 回目は数えない）のクリアを ceilingFeatures の指標で当てはめた曲線が、この見込みを与える値。足りないか、その値が初見の譜面の指標の範囲の外なら ceilingPercentile",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "x-defaultIn": "OctantVector"
+    },
     "floorFeatures": {
       "description": "下限を決める譜面の指標（ceilingFeatures と同じ名前）",
       "type": "array",
