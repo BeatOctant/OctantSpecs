@@ -8,8 +8,8 @@
   "properties": {
     "type": {
       "type": "string",
-      "enum": ["upvote", "downvote", "like", "like_removed", "play", "user_delete", "recommendation", "imported_play"],
-      "description": "event の種類。like_removed はお気に入りを外したことで、MOD は最後に送ったお気に入りの状態と変わったときだけ送る。お気に入りの印がなくなったことだけを表し、否定の印ではない（否定は downvote。2026-10-07 決定）。recommendation は推薦のその後の出来事。imported_play は導入前のプレイ回数で、OctantPath を入れる前のゲームの記録（PlayerData のプレイ回数）を、OctantPath が初回の取り込みでだけ履歴に入れたもの（2026-10-05 決定）。MOD による自動削除は送らない。"
+      "enum": ["upvote", "downvote", "like", "like_removed", "play", "user_delete", "recommendation", "imported_play", "rating", "practice_play"],
+      "description": "event の種類。like_removed はお気に入りを外したことで、MOD は最後に送ったお気に入りの状態と変わったときだけ送る。お気に入りの印がなくなったことだけを表し、否定の印ではない（否定は downvote。2026-10-07 決定）。recommendation は推薦のその後の出来事。imported_play は導入前のプレイ回数で、OctantPath を入れる前のゲームの記録（PlayerData のプレイ回数）を、OctantPath が初回の取り込みでだけ履歴に入れたもの（2026-10-05 決定）。MOD による自動削除は送らない。rating は結果画面の Good・Bad（YouTube の評価ボタンと同じく、理由は区別しない）で、譜面ごとに最後のものが効く（2026-12-18 決定）。practice_play は練習モードのプレイで、形は play と同じだが精度を持たず、練習の設定 practice を持つ。好みと実力の推定には使わない（2026-12-18 決定）。"
     },
     "hash": {
       "type": "string",
@@ -27,20 +27,20 @@
     },
     "characteristic": {
       "type": "string",
-      "description": "譜面の characteristic。play、imported_play、recommendation で付ける。"
+      "description": "譜面の characteristic。play、practice_play、imported_play、recommendation、rating で付ける。"
     },
     "difficulty": {
       "type": "string",
-      "description": "譜面の difficulty。play、imported_play、recommendation で付ける。"
+      "description": "譜面の difficulty。play、practice_play、imported_play、recommendation、rating で付ける。"
     },
     "result": {
       "type": "string",
       "enum": ["clear", "fail", "quit", "restart"],
-      "description": "play の結果。restart は曲の途中でやり直したもの（2026-10-06 決定）。"
+      "description": "play と practice_play の結果。restart は曲の途中でやり直したもの（2026-10-06 決定）。"
     },
     "modifiers": {
       "type": "object",
-      "description": "play の修飾（速度やノーフェイルなど）。知らない修飾も落とさずに保存する。",
+      "description": "play と practice_play の修飾（速度やノーフェイルなど）。practice_play でも、ゲームが修飾として持つ値をそのまま書き、練習の速さは practice に分けて書く。知らない修飾も落とさずに保存する。",
       "properties": {
         "speed": {
           "type": "number",
@@ -57,7 +57,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1,
-      "description": "play のスコア（精度）。あれば 0〜1 の精度。なければ省く。"
+      "description": "play のスコア（精度）。あれば 0〜1 の精度。なければ省く。practice_play には付けない（途中から始めた練習では、譜面全体の最大スコアで割った値が意味を持たない）。"
     },
     "count": {
       "type": "integer",
@@ -84,6 +84,27 @@
       "type": "string",
       "description": "recommendation の段階（shown、previewed、skipped、downloaded、selected など）。",
       "examples": ["shown", "previewed", "skipped", "downloaded", "selected"]
+    },
+    "practice": {
+      "type": "object",
+      "description": "practice_play の練習の設定。取れた値だけを書く。",
+      "properties": {
+        "startSongTime": {
+          "type": "number",
+          "minimum": 0,
+          "description": "練習を始めた曲の位置（秒）。"
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "練習の設定の速さの倍率。"
+        }
+      }
+    },
+    "value": {
+      "type": "string",
+      "enum": ["good", "bad", "none"],
+      "description": "rating の印。good・bad は押したもの、none は押した印を外したこと（もう一度押して取り消した）。none も bad も、それだけでは好みの否定に使わない（2026-12-18 決定）。"
     }
   },
   "allOf": [
@@ -98,6 +119,14 @@
     {
       "if": { "properties": { "type": { "const": "recommendation" } }, "required": ["type"] },
       "then": { "required": ["requestId", "characteristic", "difficulty", "stage"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "rating" } }, "required": ["type"] },
+      "then": { "required": ["characteristic", "difficulty", "value"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "practice_play" } }, "required": ["type"] },
+      "then": { "required": ["characteristic", "difficulty", "result", "modifiers"], "not": { "required": ["accuracy"] } }
     }
   ]
 }

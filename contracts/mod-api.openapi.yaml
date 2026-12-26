@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: MOD ↔ OctantCompass API（契約3（OctantPath ↔ OctantCompass））
-  version: "4.0"
+  version: "4.2"
   description: |
     ゲーム内の MOD（OctantPath）とゲーム外の推薦サーバー（OctantCompass）の HTTP API。項目の形と意味はこのファイルと、ここから参照する schemas/ が正本。
     共通ルールと、操作をまたぐ振る舞いは contracts/mod-api.md にある。
@@ -163,7 +163,7 @@ paths:
       summary: MOD が観測したシグナルと、取り込んだ導入前の記録の、丸ごと送ったあとの追加
       description: |
         `events` は観測したときに足していく形で送る。MOD は観測できたものだけを送ってよい。
-        MOD による自動削除は送らない。練習モードとマルチプレイのプレイは今は送らない。
+        MOD による自動削除は送らない。練習モードのプレイは `practice_play` で送る。マルチプレイのプレイは今は送らない。
         OctantCompass は送られた順に履歴の後ろへ足す。履歴に入れなかった event とその理由は応答の `rejected`。
         OctantPath は送った signal も正本として残し、送れなかったとき（応答がない、応答の `count` が自分の数と合わない）は、次に PUT で丸ごと送り直す。
       parameters:

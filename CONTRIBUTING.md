@@ -63,7 +63,8 @@ Organization BeatOctant の写しは、メンテナーが `python3 tools/mirror.
 
 部品ごとの版で出し、形を変えるときはその版の本文に先に書きます（[decisions.md](decisions.md#全体と段階) の 2026-10-22）。写しに `v*` のタグを送ると CI が下書きを作るので、メンテナーが次の型で本文を書き直して公開します。
 
-- 英語で、短く書きます。変化は大きいものだけを 1 行ずつ書き、細かい直しは「Bug fixes」の 1 行にまとめます
+- 英語で、短く書きます。変化は大きいものだけを 1 行ずつ書きます
+- 「Fixed」には、前の公開版にあって利用者が気づきうるバグの直しを 1 行ずつ書きます（直ったか利用者が確かめられるように）。公開していない変更の直しは書きません。無ければ節ごと省きます
 - 「When you upgrade」は、変わらないものも空けずに書きます
 - 「Pre-release」の印は付けません
 - 付けたファイルの説明は書きません（名前で分かる）
@@ -89,7 +90,10 @@ Organization BeatOctant の写しは、メンテナーが `python3 tools/mirror.
 ## Changes
 
 - <利用者に見える変化>
-- Bug fixes
+
+## Fixed
+
+- <直ったこと。前はどうだったか>
 
 Known issues: [GettingStarted](https://github.com/BeatOctant/OctantSpecs/blob/main/GettingStarted_en.md) · Feedback: [Discord](https://discord.gg/gx6k3nKZBe)
 ````

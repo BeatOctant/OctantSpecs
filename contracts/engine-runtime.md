@@ -2,7 +2,7 @@
 
 > 固さ: 後から記録する層（[憲法の原則 10](../constitution.md#10-段階と文書の固さ)）。公開（リリース）の前は実装が先で、この文書とスキーマを後から合わせます。
 
-版 3.1 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
+版 3.2 · 境界: OctantCompass → OctantVector · 実装する側: OctantVector · 形の正本: [schemas/engine-runtime/](schemas/engine-runtime/) · 例: [examples/engine-runtime/](examples/engine-runtime/)
 
 項目の形と意味はスキーマにだけ書き、この文書は項目をまたぐ振る舞いだけを書きます（[契約の決まり](README.md)）。関数の名前と引数の並びは、この文書の表が正本です。
 
@@ -153,19 +153,19 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 - 譜面の行は、その譜面の値で絞ります。マップの行（`rows: maps`）の絞り込みでは、外したマップの譜面をすべて外します
 
 - 値の形は、OctantVector が一覧の `type` と `modes` に照らして確かめます。スキーマ（[params.schema.json](schemas/engine-runtime/params.schema.json)）は `filters` がオブジェクトであることまでしか確かめません。要求の `params.filters` の、一覧にない id と、形や `modes` に合わない値は、使わずに無視し、戻り値の `ignoredFilters` に id を入れます（DB を替えると、OctantPath に保存した値の id がなくなり得るため。推薦は止めない）。手札の `filters` が合わない手札は、一覧から外します（[手札が使えるとき](#手札が使えるとき)）
-- 絞らない値は `type` で決まります（`set` は `include`、`range`・`values` は `{}`）。一覧と DB の宣言は既定値の欄を持ちません。どこにも値のない id は絞りません。何も送らなければ、母集団は DB 全体です。製品としての既定（遊んだマップ・削除したマップ・Downvote したマップ・実力の範囲の外を外す。範囲の外は OctantPath の難しさの上限で、既定は入）は、OctantPath の設定の既定値が持ちます（[憲法の原則 5](../constitution.md#5-octantpath-は-beat-saber-側とユーザー状態を担う)）
+- 絞らない値は `type` で決まります（`set` は `include`、`range`・`values` は `{}`）。一覧と DB の宣言は既定値の欄を持ちません。どこにも値のない id は絞りません。何も送らなければ、母集団は DB 全体です。製品としての既定（Downvote したマップと実力の範囲の外を外す。遊んだマップと削除したマップは絞らない。範囲の外は OctantPath の難しさの上限で、既定は入）は、OctantPath の設定の既定値が持ちます（[憲法の原則 5](../constitution.md#5-octantpath-は-beat-saber-側とユーザー状態を担う)）
 - 複数の絞り込みはすべて満たすものだけを残します（かけ合わせ）。集合の和（「A か B」）は今は表せません
 
 ### `player` の絞り込み（OctantVector 0.15.0）
 
 | id | type | modes | 集合か値 |
 | --- | --- | --- | --- |
-| `player.known` | `set` | `exclude`・`include`・`only` | 遊んだマップ（目標を除く）: プレイ・お気に入り・投票・導入前の記録のどれかがあるマップのうち、目標でないもの。未クリアでお気に入りか Upvote のあるマップは、遊んだかどうかによらず `player.goal` に入る。投票だけで遊んだ記録のないマップ（導入前に投票したか、履歴が消えたもの）も入る |
+| `player.known` | `set` | `exclude`・`include`・`only` | 遊んだマップ（目標を除く）: プレイ（練習モードを含む）・お気に入り・投票・導入前の記録のどれかがあるマップのうち、目標でないもの。未クリアでお気に入りか Upvote のあるマップは、遊んだかどうかによらず `player.goal` に入る。投票だけで遊んだ記録のないマップ（導入前に投票したか、履歴が消えたもの）も入る |
 | `player.goal` | `set` | `exclude`・`include`・`only` | 目標（法 4.1）: お気に入りか Upvote があり、まだクリアしていないマップ。`player.known` とは重ならない |
 | `player.liked` | `set` | `exclude`・`include`・`only` | 好意のマップ（法 4.1）: クリアしたマップのうち、お気に入りか Upvote があるか、クリアの後に別の日にまた遊んだもの。クリアが条件なので `player.known` に含まれ、`player.goal` とは重ならない |
 | `player.deleted` | `set` | `exclude`・`include`・`only` | 利用者が削除したマップ（`user_delete` の出来事があるマップ） |
 | `player.downvoted` | `set` | `exclude`・`include`・`only` | 最後の投票が Downvote のマップ（遊んだかどうかによらない） |
-| `player.daysSincePlayed` | `range` | — | マップを最後に遊んでからの日数（途中終了も数える。要求を受けた時刻の UTC の日付から数える）。単位は `days`。遊んだ記録（`play`）がなく、ほかの印（お気に入り・投票・導入前の記録）だけがあるマップは、いつ遊んだか分からないので、とても前に遊んだものとして数える（無限大。`min` だけの範囲には入り、`max` のある範囲には入らない。導入前に遊んだか、履歴が消えたマップ）。何の印もないマップは値を持たない |
+| `player.daysSincePlayed` | `range` | — | マップを最後に遊んでからの日数（途中終了と練習モードも数える。要求を受けた時刻の UTC の日付から数える）。単位は `days`。遊んだ記録（`play`）がなく、ほかの印（お気に入り・投票・導入前の記録）だけがあるマップは、いつ遊んだか分からないので、とても前に遊んだものとして数える（無限大。`min` だけの範囲には入り、`max` のある範囲には入らない。導入前に遊んだか、履歴が消えたマップ）。何の印もないマップは値を持たない |
 | `player.outOfRange` | `set` | `exclude`・`include` | 実力の範囲の外の譜面: `ceilingFeatures` のどれかで本人の上限（直近のクリアの `ceilingPercentile`。初見の失敗が `minFailsForCurve` 以上あれば、初見のクリアの見込みが `ceilingFirstTryChance` になる値。その値が初見の譜面の指標の範囲の外なら百分位のまま）を超えるか、`floorFeatures` のどれかで下限を下回る譜面。値のない譜面と、上限を決めるクリアが `ceilingMinClears` に足りないプレイスタイルの譜面は入らない |
 
 - どれも既定は絞らない値です（`set` は `include`、`range` は `{}`）
@@ -218,3 +218,4 @@ DB のマニフェストに書かれた手札は、DB の配布者が利用者�
 | 2.2 | 2026-12-06 | 絞り込みの元 `game`（ゲーム側の事実）と `game.installed`、要求の `gameSets` を足した。足しただけなので API の版を 2.2 にした（OctantVector 0.18.0） |
 | 3.0 | 2026-12-10 | `values` の値を、比べ方（`any`・`all`・`none`）をキーにし、値を文字列のリストか `"seed"` にした形に替えた。`only` は `any`、`exclude` は `none`、`{"sameAsSeed": true}` は `{"all": "seed"}` に当たる。`all` と、起点の値の「どれか」（`{"any": "seed"}`）が新しく表せる。1 つの値に比べ方を 2 つ以上書けば、すべてを満たす行を残す。一覧の `values` の項目に、使える比べ方 `ops` を足した。前の形は合わない値として無視されるので、API の版を 3.0 にした（OctantVector 0.19.0） |
 | 3.1 | 2026-12-11 | `params` に `ceilingFirstTryChance` を足した。初見の失敗が `minFailsForCurve` 以上あるプレイスタイルでは、`ceilingFeatures` の上限を、初見のクリアをその指標で当てはめた曲線がこの見込みを与える値にする（それまでは今までどおり `ceilingPercentile`）。足しただけなので API の版を 3.1 にした（OctantVector 0.21.0） |
+| 3.2 | 2026-12-18 | 履歴の signal に `rating`（結果画面の Good・Bad、譜面ごと）を足した。クリアした譜面の最後の印が `good` なら好意、まだクリアしていなければ目標に数える（[OctantVector 法](../octantvector/law.md) 4.1）。`bad` は今は推定に使わない。足しただけなので API の版を 3.2 にした。履歴の signal に `practice_play`（練習モードのプレイ、契約3 の 4.2）も足した。遊んだマップ（`player.known`）と最後に遊んだ日（`player.daysSincePlayed`）に数え、2 回以上の練習はお気に入りと同じ印にする。クリアと実力には使わない（[OctantVector 法](../octantvector/law.md) 4.1、OctantVector 0.22.1） |
